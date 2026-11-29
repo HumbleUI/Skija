@@ -94,6 +94,7 @@ public class BitmapTest implements Executable {
             assertArrayEquals(concat(a, a, b, b, a, a), bitmap.readPixels(rgba, 8, 0, 0));
             assertArrayEquals(concat(b, b, a, a), bitmap.readPixels(rgba, 8, 0, 1));
             assertNull(bitmap.readPixels(rgba, 8, 0, 3));
+            assertNull(bitmap.readPixels(rgba, 8, 0, 4));
             assertNull(bitmap.readPixels(rgba, 4, 0, 0));
         }
     }

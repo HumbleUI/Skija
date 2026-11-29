@@ -1,8 +1,12 @@
-# 0.143.19
+# WIP
 
 Changed:
 
-- `Bitmap::readPixels` reads directly into the returned array, about 2x faster
+- `Bitmap::readPixels` reads directly into the returned array, about 2x faster #125 via @vogella
+
+Fixed:
+
+- `Bitmap::readPixels` crashing the JVM when `srcY` is below the bitmap bottom #125 via @vogella
 
 # 0.143.18 - Oct 11, 2026
 
