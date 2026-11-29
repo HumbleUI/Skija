@@ -1,6 +1,18 @@
 #! /usr/bin/env python3
 import argparse, build_utils, common, os, re, subprocess, sys, zipfile
 
+# clang-cl bundled with Visual Studio always matches its STL headers,
+# standalone LLVM can lag behind and fail with STL1000
+def windows_clang_cl():
+  vswhere = os.path.join(os.environ.get('ProgramFiles(x86)', 'C:/Program Files (x86)'), 'Microsoft Visual Studio/Installer/vswhere.exe')
+  vs_dir = subprocess.check_output([vswhere, '-latest', '-products', '*',
+                                    '-requires', 'Microsoft.VisualStudio.Component.VC.Llvm.Clang',
+                                    '-property', 'installationPath'], text=True).strip()
+  if not vs_dir:
+    raise Exception('Visual Studio with "C++ Clang tools for Windows" component not found')
+  llvm_arch = {'x64': 'x64', 'arm64': 'ARM64'}[build_utils.arch]
+  return os.path.join(vs_dir, 'VC/Tools/Llvm', llvm_arch, 'bin/clang-cl.exe').replace('\\', '/')
+
 def main():
   parser = argparse.ArgumentParser()
   parser.add_argument('--debug', action='store_true')
@@ -51,7 +63,7 @@ def main():
   elif build_utils.system == 'linux':
     cmake_args += ['-DCMAKE_CXX_COMPILER=clang++']
   elif build_utils.system == 'windows':
-    cmake_args += ['-DCMAKE_CXX_COMPILER=C:/Program Files/LLVM/bin/clang-cl.exe']
+    cmake_args += ['-DCMAKE_CXX_COMPILER=' + windows_clang_cl()]
   elif build_utils.system == 'android':
     ndk = args.ndk or os.getenv('ANDROID_NDK_HOME') or os.getenv('ANDROID_NDK')
     if not ndk:
