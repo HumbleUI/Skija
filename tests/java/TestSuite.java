@@ -2,6 +2,7 @@ package io.github.humbleui.skija.test;
 
 import io.github.humbleui.skija.impl.*;
 import io.github.humbleui.skija.test.paragraph.*;
+import io.github.humbleui.skija.test.skottie.*;
 import io.github.humbleui.skija.test.svg.*;
 import io.github.humbleui.skija.test.runner.TestRunner;
 
@@ -10,6 +11,7 @@ public class TestSuite {
 
     public static void main(String[] args) {
         TestRunner.startTesting();
+        TestRunner.testClass(AnimationBuilderTest.class);
         TestRunner.testClass(BitmapTest.class);
         TestRunner.testClass(CanvasTests.class);
         TestRunner.testClass(ColorSpaceTest.class);

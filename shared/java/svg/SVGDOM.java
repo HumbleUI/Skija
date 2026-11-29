@@ -23,7 +23,7 @@ public class SVGDOM extends RefCnt {
      */
     @Deprecated
     public SVGDOM(@NotNull Data data) {
-        this(SVGDOMBuilder._nBuildFromData(Native.getPtr(data), Native.getPtr(FontMgr.getDefault()), 0));
+        this(SVGDOMBuilder._nBuildFromData(Native.getPtr(data), Native.getPtr(FontMgr.getDefault()), 0, 0));
         Stats.onNativeCall();
         ReferenceUtil.reachabilityFence(data);
     }

@@ -4,6 +4,9 @@ Added:
 
 - `SVGDOMBuilder` with `setFontManager`, `setResourceProvider` to render `<text>` and `<image>` nodes #124 via @vogella
 - `SVGDOM::makeFromData`
+- `SVGDOMBuilder::setTextShapingFactory`
+- `AnimationBuilder::setTextShapingFactory`
+- `ShaperFactory` (wraps `SkShapers::Factory`): `makeBestAvailable`, `makeHarfbuzz`, `makeCoreText`, `makePrimitive`
 
 Changed:
 

@@ -4,6 +4,7 @@ import org.jetbrains.annotations.*;
 import io.github.humbleui.skija.*;
 import io.github.humbleui.skija.impl.*;
 import io.github.humbleui.skija.resources.*;
+import io.github.humbleui.skija.shaper.*;
 
 /**
  * Mirrors SkSVGDOM::Builder.
@@ -13,6 +14,7 @@ public class SVGDOMBuilder {
 
     @ApiStatus.Internal @Nullable public FontMgr _fontMgr = null;
     @ApiStatus.Internal @Nullable public ResourceProvider _resourceProvider = null;
+    @ApiStatus.Internal @Nullable public ShaperFactory _textShapingFactory = null;
 
     /**
      * <p>Specify a font manager for loading fonts to render &lt;text&gt; nodes.</p>
@@ -39,6 +41,17 @@ public class SVGDOMBuilder {
     }
 
     /**
+     * <p>Specify how &lt;text&gt; nodes are shaped.</p>
+     *
+     * <p>If null or not set, {@link ShaperFactory#makeBestAvailable()} is used (HarfBuzz).</p>
+     */
+    @NotNull @Contract("_ -> this")
+    public SVGDOMBuilder setTextShapingFactory(@Nullable ShaperFactory textShapingFactory) {
+        _textShapingFactory = textShapingFactory;
+        return this;
+    }
+
+    /**
      * @throws IllegalArgumentException  if data is not a valid SVG document
      */
     @NotNull @Contract("!null -> new; null -> fail")
@@ -47,7 +60,7 @@ public class SVGDOMBuilder {
         FontMgr fontMgr = _fontMgr != null ? _fontMgr : FontMgr.getDefault();
         try {
             Stats.onNativeCall();
-            long ptr = _nBuildFromData(Native.getPtr(data), Native.getPtr(fontMgr), Native.getPtr(_resourceProvider));
+            long ptr = _nBuildFromData(Native.getPtr(data), Native.getPtr(fontMgr), Native.getPtr(_resourceProvider), Native.getPtr(_textShapingFactory));
             if (ptr == 0)
                 throw new IllegalArgumentException("Failed to create SVGDOM from data");
             return new SVGDOM(ptr);
@@ -55,8 +68,9 @@ public class SVGDOMBuilder {
             ReferenceUtil.reachabilityFence(data);
             ReferenceUtil.reachabilityFence(fontMgr);
             ReferenceUtil.reachabilityFence(_resourceProvider);
+            ReferenceUtil.reachabilityFence(_textShapingFactory);
         }
     }
 
-    @ApiStatus.Internal public static native long _nBuildFromData(long dataPtr, long fontMgrPtr, long resourceProviderPtr);
+    @ApiStatus.Internal public static native long _nBuildFromData(long dataPtr, long fontMgrPtr, long resourceProviderPtr, long textShapingFactoryPtr);
 }

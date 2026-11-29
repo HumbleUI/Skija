@@ -4,6 +4,7 @@
 #include "Skottie.h"
 #include "SkFontMgr.h"
 #include "SkResources.h"
+#include "modules/skshaper/include/SkShaper_factory.h"
 #include "src/utils/SkOSPath.h"
 
 using namespace skottie;
@@ -34,6 +35,13 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_Animatio
     Animation::Builder* instance = reinterpret_cast<Animation::Builder*>(static_cast<uintptr_t>(ptr));
     sk_sp<skottie::Logger> logger = sk_ref_sp(reinterpret_cast<skottie::Logger*>(static_cast<uintptr_t>(loggerPtr)));
     instance->setLogger(logger);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_AnimationBuilder__1nSetTextShapingFactory
+  (JNIEnv* env, jclass jclass, jlong ptr, jlong textShapingFactoryPtr) {
+    Animation::Builder* instance = reinterpret_cast<Animation::Builder*>(static_cast<uintptr_t>(ptr));
+    sk_sp<SkShapers::Factory> factory = sk_ref_sp(reinterpret_cast<SkShapers::Factory*>(static_cast<uintptr_t>(textShapingFactoryPtr)));
+    instance->setTextShapingFactory(factory);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_AnimationBuilder__1nSetResourceProvider

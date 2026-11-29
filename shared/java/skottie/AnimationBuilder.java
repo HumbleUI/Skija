@@ -4,6 +4,7 @@ import org.jetbrains.annotations.*;
 import io.github.humbleui.skija.*;
 import io.github.humbleui.skija.impl.*;
 import io.github.humbleui.skija.resources.*;
+import io.github.humbleui.skija.shaper.*;
 
 public class AnimationBuilder extends Managed {
     static { Library.staticLoad(); }
@@ -66,6 +67,22 @@ public class AnimationBuilder extends Managed {
         }
     }
 
+    /**
+     * <p>Specify how text layers are shaped.</p>
+     *
+     * <p>If null or not set, {@link ShaperFactory#makeBestAvailable()} is used (HarfBuzz).</p>
+     */
+    @NotNull @Contract("_ -> this")
+    public AnimationBuilder setTextShapingFactory(@Nullable ShaperFactory textShapingFactory) {
+        try {
+            Stats.onNativeCall();
+            _nSetTextShapingFactory(_ptr, Native.getPtr(textShapingFactory));
+            return this;
+        } finally {
+            ReferenceUtil.reachabilityFence(textShapingFactory);
+        }
+    }
+
     @NotNull @Contract("!null -> new; null -> fail")
     public Animation buildFromString(@NotNull String data) {
         try {
@@ -113,6 +130,7 @@ public class AnimationBuilder extends Managed {
     @ApiStatus.Internal public static native void _nSetFontManager(long ptr, long fontMgrPtr);
     @ApiStatus.Internal public static native void _nSetLogger(long ptr, long loggerPtr);
     @ApiStatus.Internal public static native void _nSetResourceProvider(long ptr, long resourceProviderPtr);
+    @ApiStatus.Internal public static native void _nSetTextShapingFactory(long ptr, long textShapingFactoryPtr);
     @ApiStatus.Internal public static native long _nBuildFromString(long ptr, String data);
     @ApiStatus.Internal public static native long _nBuildFromFile(long ptr, String path);
     @ApiStatus.Internal public static native long _nBuildFromData(long ptr, long dataPtr);
