@@ -2,7 +2,16 @@
 
 Added:
 
-- `SVGDOM(Data, FontMgr)`, `SVGDOM(Data, FontMgr, ResourceProvider)` to render `<text>` and `<image>` nodes
+- `SVGDOMBuilder` with `setFontManager`, `setResourceProvider` to render `<text>` and `<image>` nodes #124 via @vogella
+- `SVGDOM::makeFromData`
+
+Deprecated:
+
+- `SVGDOM(Data)` constructor, use `SVGDOM::makeFromData` or `SVGDOMBuilder`
+
+Fixed:
+
+- SVG `<text>` is rendered again, using `FontMgr::getDefault` unless overridden. Broke in 0.123.0
 
 # 0.143.18 - Oct 11, 2026
 
