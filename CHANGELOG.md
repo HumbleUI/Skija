@@ -1,12 +1,22 @@
 # WIP
 
+Added:
+
+- `SVGDOMBuilder` with `setFontManager`, `setResourceProvider` to render `<text>` and `<image>` nodes #124 via @vogella
+- `SVGDOM::makeFromData`
+
 Changed:
 
 - `Bitmap::readPixels` reads directly into the returned array, about 2x faster #125 via @vogella
 
+Deprecated:
+
+- `SVGDOM(Data)` constructor, use `SVGDOM::makeFromData` or `SVGDOMBuilder`
+
 Fixed:
 
 - `Bitmap::readPixels` crashing the JVM when `srcY` is below the bitmap bottom #125 via @vogella
+- SVG `<text>` is rendered again, using `FontMgr::getDefault` unless overridden. Broke in 0.123.0
 
 # 0.143.18 - Oct 11, 2026
 

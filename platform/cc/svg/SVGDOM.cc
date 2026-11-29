@@ -1,18 +1,8 @@
 #include <jni.h>
 #include "../interop.hh"
 #include "SkCanvas.h"
-#include "SkData.h"
-#include "SkStream.h"
 #include "SkSVGDOM.h"
 #include "SkSVGSVG.h"
-
-extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_svg_SVGDOM__1nMakeFromData
-  (JNIEnv* env, jclass jclass, jlong dataPtr) {
-    SkData* data = reinterpret_cast<SkData*>(static_cast<uintptr_t>(dataPtr));
-    SkMemoryStream stream(sk_ref_sp(data));
-    sk_sp<SkSVGDOM> instance = SkSVGDOM::MakeFromStream(stream);
-    return reinterpret_cast<jlong>(instance.release());
-}
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_svg_SVGDOM__1nGetRoot
   (JNIEnv* env, jclass jclass, jlong ptr) {

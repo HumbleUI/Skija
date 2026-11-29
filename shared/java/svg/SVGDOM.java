@@ -8,8 +8,22 @@ import io.github.humbleui.types.*;
 public class SVGDOM extends RefCnt {
     static { Library.staticLoad(); }
 
+    /**
+     * Same as {@code new SVGDOMBuilder().buildFromData(data)}: renders text with {@link FontMgr#getDefault()}, no images.
+     *
+     * @throws IllegalArgumentException  if data is not a valid SVG document
+     */
+    @NotNull @Contract("!null -> new; null -> fail")
+    public static SVGDOM makeFromData(@NotNull Data data) {
+        return new SVGDOMBuilder().buildFromData(data);
+    }
+
+    /**
+     * @deprecated  Use {@link #makeFromData(Data)} or {@link SVGDOMBuilder}
+     */
+    @Deprecated
     public SVGDOM(@NotNull Data data) {
-        this(_nMakeFromData(Native.getPtr(data)));
+        this(SVGDOMBuilder._nBuildFromData(Native.getPtr(data), Native.getPtr(FontMgr.getDefault()), 0));
         Stats.onNativeCall();
         ReferenceUtil.reachabilityFence(data);
     }
@@ -69,7 +83,6 @@ public class SVGDOM extends RefCnt {
         super(ptr);
     }
 
-    @ApiStatus.Internal public static native long  _nMakeFromData(long dataPtr);
     @ApiStatus.Internal public static native long  _nGetRoot(long ptr);
     @ApiStatus.Internal public static native Point _nGetContainerSize(long ptr);
     @ApiStatus.Internal public static native void  _nSetContainerSize(long ptr, float width, float height);
