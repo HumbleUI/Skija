@@ -893,6 +893,14 @@ namespace types {
             }
             return res;
         }
+
+        jfloatArray coordsFromSkPoints(JNIEnv* env, SkSpan<const SkPoint> ps) {
+            static_assert(sizeof(SkPoint) == 2 * sizeof(jfloat), "SkPoint must be two packed floats");
+            jsize len = static_cast<jsize>(ps.size() * 2);
+            jfloatArray res = env->NewFloatArray(len);
+            env->SetFloatArrayRegion(res, 0, len, reinterpret_cast<const jfloat*>(ps.data()));
+            return res;
+        }
     }
 
     namespace Rect {

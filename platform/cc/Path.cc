@@ -257,6 +257,11 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_io_github_humbleui_skija_Path__1n
     return res;
 }
 
+extern "C" JNIEXPORT jfloatArray JNICALL Java_io_github_humbleui_skija_Path__1nGetCoords(JNIEnv* env, jclass jclass, jlong ptr) {
+    SkPath* instance = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(ptr));
+    return types::Point::coordsFromSkPoints(env, instance->points());
+}
+
 extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_Path__1nGetVerbs(JNIEnv* env, jclass jclass, jlong ptr) {
     SkPath* instance = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(ptr));
     SkSpan<const SkPathVerb> verbs = instance->verbs();
