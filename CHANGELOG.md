@@ -9,6 +9,7 @@ Added:
 - `ShaperFactory` (wraps `SkShapers::Factory`): `makeBestAvailable`, `makeHarfbuzz`, `makeCoreText`, `makePrimitive`
 - `SaveLayerRec::withFilters`, `getFilters` to draw several filters per layer #123 via @Eatgrapes
 - `SaveLayerRec::withBounds`, `withPaint`, `withBackdrop`, `withTileMode`, `withColorSpace`, `withFlags`
+- `Path::getCoords`, `PathBuilder::getCoords`: points as a flat `float[]` (x0, y0, x1, y1, ...) without allocating a `Point` per point
 
 Changed:
 

@@ -606,6 +606,22 @@ public class Path extends Managed implements Iterable<PathSegment> {
     }
 
     /**
+     * Return the path's points as a flat array of coordinates: x0, y0, x1, y1, ...
+     * Same data as {@link #getPoints()}, without allocating a {@link Point} per point.
+     *
+     * @return  array of length 2 * {@link #getPointsCount()}
+     */
+    @NotNull @Contract(pure = true)
+    public float[] getCoords() {
+        try {
+            Stats.onNativeCall();
+            return _nGetCoords(_ptr);
+        } finally {
+            ReferenceUtil.reachabilityFence(this);
+        }
+    }
+
+    /**
      * Return a read-only view into the path's verbs.
      *
      * @return  array of {@link PathVerb}s
@@ -1277,6 +1293,7 @@ public class Path extends Managed implements Iterable<PathSegment> {
     public static native boolean _nIsCubicDegenerate(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, boolean exact);
     public static native Point[] _nMaybeGetAsLine(long ptr);
     public static native Point[] _nGetPoints(long ptr);
+    public static native float[] _nGetCoords(long ptr);
     public static native int[]   _nGetVerbs(long ptr);
     public static native float[] _nGetConicWeights(long ptr);
     public static native int     _nGetPointsCount(long ptr);

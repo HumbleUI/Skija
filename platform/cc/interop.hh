@@ -428,6 +428,7 @@ namespace types {
         jobject make(JNIEnv* env, float x, float y);
         jobject fromSkPoint(JNIEnv* env, const SkPoint& p);
         jobjectArray fromSkPoints(JNIEnv* env, SkSpan<const SkPoint> ps);
+        jfloatArray coordsFromSkPoints(JNIEnv* env, SkSpan<const SkPoint> ps);
     }
 
     namespace Rect {

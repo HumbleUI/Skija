@@ -22,6 +22,7 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "isShape");
         TestRunner.testMethod(this, "checks");
         TestRunner.testMethod(this, "storage");
+        TestRunner.testMethod(this, "coords");
         TestRunner.testMethod(this, "swap");
         TestRunner.testMethod(this, "contains");
         TestRunner.testMethod(this, "utils");
@@ -216,6 +217,29 @@ public class PathTest implements Executable {
             } finally {
                 TestRunner.popStack();
             }
+        }
+    }
+
+    public void coords() {
+        try (PathBuilder b = new PathBuilder()
+                .moveTo(10, 10)
+                .lineTo(20, 0)
+                .quadTo(30, 0, 30, 10)
+                .conicTo(30, 20, 20, 20, 0.5f)
+                .cubicTo(10, 20, 0, 20, 0, 10)
+                .closePath()
+                .moveTo(100, 100)
+                .lineTo(110, 110);
+             Path p = b.snapshot();
+             PathBuilder empty = new PathBuilder();
+             Path emptyPath = empty.snapshot();)
+        {
+            float[] expected = {10, 10, 20, 0, 30, 0, 30, 10, 30, 20, 20, 20, 10, 20, 0, 20, 0, 10, 100, 100, 110, 110};
+            assertArrayEquals(expected, b.getCoords());
+            assertArrayEquals(expected, p.getCoords());
+            assertArrayEquals(Point.flattenArray(p.getPoints()), p.getCoords());
+            assertArrayEquals(new float[0], empty.getCoords());
+            assertArrayEquals(new float[0], emptyPath.getCoords());
         }
     }
 

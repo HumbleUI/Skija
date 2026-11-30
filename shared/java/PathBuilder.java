@@ -1565,6 +1565,22 @@ public class PathBuilder extends Managed {
         }
     }
 
+    /**
+     * Return the builder's points as a flat array of coordinates: x0, y0, x1, y1, ...
+     * Same data as {@link #getPoints()}, without allocating a {@link Point} per point.
+     *
+     * @return  array of length 2 * {@link #countPoints()}
+     */
+    @NotNull
+    public float[] getCoords() {
+        try {
+            Stats.onNativeCall();
+            return _nGetCoords(_ptr);
+        } finally {
+            ReferenceUtil.reachabilityFence(this);
+        }
+    }
+
     @NotNull
     public PathVerb[] getVerbs() {
         try {
@@ -1646,6 +1662,7 @@ public class PathBuilder extends Managed {
     public static native int     _nCountPoints(long ptr);
     public static native boolean _nIsInverseFillType(long ptr);
     public static native Point[] _nGetPoints(long ptr);
+    public static native float[] _nGetCoords(long ptr);
     public static native int[]   _nGetVerbs(long ptr);
     public static native float[] _nGetConicWeights(long ptr);
 }
