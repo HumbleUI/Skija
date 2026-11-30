@@ -13,6 +13,7 @@ Added:
 Changed:
 
 - `Bitmap::readPixels` reads directly into the returned array, about 2x faster #125 via @vogella
+- `PathSegment::isClosedContour` is the same for all segments of a contour. Before, the last segment of an open contour and `CLOSE` reported the next contour, and with `forceClose` the last contour’s final segments reported `false`
 
 Deprecated:
 
@@ -22,6 +23,9 @@ Fixed:
 
 - `Bitmap::readPixels` crashing the JVM when `srcY` is below the bitmap bottom #125 via @vogella
 - SVG `<text>` is rendered again, using `FontMgr::getDefault` unless overridden. Broke in 0.123.0
+- `Path::iterator` took quadratic time on long contours: 400K segments took ~30 s, now linear #127 via @vladimirsamsonov
+- `PathSegmentIterator` reading freed memory if its `Path` is closed during iteration #127 via @vladimirsamsonov
+- `CLOSE` segment after a NaN point returning garbage `p0`, now the contour start #127 via @vladimirsamsonov
 
 # 0.143.18 - Oct 11, 2026
 

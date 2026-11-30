@@ -28,6 +28,10 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "serialize");
         TestRunner.testMethod(this, "fillWithPaint");
         TestRunner.testMethod(this, "dashedFillPathBoundsTest");
+        TestRunner.testMethod(this, "iterClosedContour");
+        TestRunner.testMethod(this, "iterAfterClose");
+        TestRunner.testMethod(this, "iterLarge");
+        TestRunner.testMethod(this, "iterCloseAfterNaN");
     }
 
     public void iter() {
@@ -357,5 +361,86 @@ public class PathTest implements Executable {
                 assertEquals(w, bounds.getHeight());
             }
         }
+    }
+
+    public void iterClosedContour() {
+        try (Path p = new PathBuilder()
+                .moveTo(0, 0).lineTo(10, 0).lineTo(10, 10)
+                .moveTo(20, 0).lineTo(30, 0).lineTo(30, 10).closePath()
+                .moveTo(40, 0).lineTo(50, 0)
+                .build()) {
+            // closedContour is the same for every segment of a contour, including the last one and CLOSE
+            assertEquals(String.join(", ",
+                "MOVE", "LINE", "LINE",
+                "MOVE closed", "LINE closed", "LINE closed", "LINE closeLine closed", "CLOSE closed",
+                "MOVE", "LINE"
+            ), segments(p, false));
+            assertEquals(String.join(", ",
+                "MOVE closed", "LINE closed", "LINE closed", "LINE closeLine closed", "CLOSE closed",
+                "MOVE closed", "LINE closed", "LINE closed", "LINE closeLine closed", "CLOSE closed",
+                "MOVE closed", "LINE closed", "LINE closeLine closed", "CLOSE closed"
+            ), segments(p, true));
+        }
+    }
+
+    public void iterAfterClose() {
+        Path p = new PathBuilder().moveTo(1, 2).lineTo(3, 4).build();
+        try (var it = p.iterator()) {
+            p.close();
+            assertEquals(new PathSegment(PathVerb.MOVE.ordinal(), 1, 2, false), it.next());
+            assertEquals(new PathSegment(1, 2, 3, 4, false, false), it.next());
+            assertEquals(false, it.hasNext());
+        }
+    }
+
+    public void iterLarge() {
+        int segments = 400_000;
+        float[] coords = new float[segments * 2];
+        for (int i = 0; i < coords.length; i++)
+            coords[i] = i % 1000;
+        try (Path p = new PathBuilder().moveTo(0, 0).polylineTo(coords).build()) {
+            long start = System.nanoTime();
+            int count = 0;
+            try (var it = p.iterator()) {
+                while (it.hasNext()) {
+                    it.next();
+                    count++;
+                }
+            }
+            long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+            assertEquals(segments + 1, count);
+            assertEquals("under 2000 ms", elapsedMs < 2000 ? "under 2000 ms" : elapsedMs + " ms");
+        }
+    }
+
+    public void iterCloseAfterNaN() {
+        try (Path closed = new PathBuilder().moveTo(1, 2).lineTo(5, 6).lineTo(Float.NaN, 3).closePath().build();
+             Path open = new PathBuilder().moveTo(1, 2).lineTo(5, 6).lineTo(Float.NaN, 3).build()) {
+            // Skia gives no point for CLOSE after NaN; like any CLOSE, it gets the contour start
+            assertEquals(new Point(1, 2), lastSegment(closed, false).getP0());
+            assertEquals(new Point(1, 2), lastSegment(open, true).getP0());
+        }
+    }
+
+    private static String segments(Path p, boolean forceClose) {
+        StringBuilder res = new StringBuilder();
+        try (var it = p.iterator(forceClose)) {
+            while (it.hasNext()) {
+                PathSegment s = it.next();
+                if (res.length() > 0)
+                    res.append(", ");
+                res.append(s.getVerb()).append(s.isCloseLine() ? " closeLine" : "").append(s.isClosedContour() ? " closed" : "");
+            }
+        }
+        return res.toString();
+    }
+
+    private static PathSegment lastSegment(Path p, boolean forceClose) {
+        PathSegment last = null;
+        try (var it = p.iterator(forceClose)) {
+            while (it.hasNext())
+                last = it.next();
+        }
+        return last;
     }
 }
