@@ -55,6 +55,12 @@ elseif(ANDROID)
 elseif(UNIX)
     target_include_directories(skija PRIVATE $ENV{JAVA_HOME}/include $ENV{JAVA_HOME}/include/linux)
 
+    # Don't export symbols of bundled static libs (FreeType, HarfBuzz...), so they
+    # don't clash with system copies loaded by fontconfig, GTK, JavaFX etc.
+    # https://github.com/JetBrains/skija/issues/113
+    # https://github.com/HumbleUI/SkiaBuild/issues/19
+    target_link_options(skija PRIVATE -Wl,--exclude-libs,ALL)
+
     # https://github.com/HumbleUI/Skija/issues/106
     target_compile_options(skija PRIVATE -ffile-prefix-map=${CMAKE_SOURCE_DIR}/=)
 
