@@ -7,6 +7,8 @@ Added:
 - `SVGDOMBuilder::setTextShapingFactory`
 - `AnimationBuilder::setTextShapingFactory`
 - `ShaperFactory` (wraps `SkShapers::Factory`): `makeBestAvailable`, `makeHarfbuzz`, `makeCoreText`, `makePrimitive`
+- `SaveLayerRec::withFilters`, `getFilters` to draw several filters per layer #123 via @Eatgrapes
+- `SaveLayerRec::withBounds`, `withPaint`, `withBackdrop`, `withTileMode`, `withColorSpace`, `withFlags`
 
 Changed:
 

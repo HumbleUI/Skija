@@ -30,6 +30,7 @@ public class CanvasTests implements Executable {
         TestRunner.testMethod(this, "saveLayerEmptyFilters");
         TestRunner.testMethod(this, "saveLayerInvalidFilters");
         TestRunner.testMethod(this, "saveLayerFilterOptions");
+        TestRunner.testMethod(this, "saveLayerWith");
     }
 
     public void localClipBounds() {
@@ -236,6 +237,34 @@ public class CanvasTests implements Executable {
             assertEquals(original.getColorSpace(), filtered.getColorSpace());
             assertEquals(original.getFlags(), filtered.getFlags());
             assertArrayEquals(new ImageFilter[] {backdrop, null}, filtered.getFilters());
+        }
+    }
+
+    public void saveLayerWith() {
+        try (Paint paint = new Paint().setAlpha(128);
+             ImageFilter backdrop = ImageFilter.makeOffset(1, 1, null)) {
+            Rect bounds = Rect.makeWH(32, 32);
+            SaveLayerRec positional = new SaveLayerRec(bounds, paint, backdrop,
+                FilterTileMode.MIRROR, ColorSpace.getSRGB(),
+                SaveLayerRecFlag.INIT_WITH_PREVIOUS, SaveLayerRecFlag.F16_COLOR_TYPE);
+            SaveLayerRec named = new SaveLayerRec()
+                .withBounds(bounds)
+                .withPaint(paint)
+                .withBackdrop(backdrop)
+                .withTileMode(FilterTileMode.MIRROR)
+                .withColorSpace(ColorSpace.getSRGB())
+                .withFlags(SaveLayerRecFlag.INIT_WITH_PREVIOUS, SaveLayerRecFlag.F16_COLOR_TYPE);
+            assertEquals(positional, named);
+
+            // with* returns a copy and leaves the original unchanged
+            SaveLayerRec empty = new SaveLayerRec();
+            empty.withBounds(bounds);
+            assertEquals(null, empty.getBounds());
+
+            // withFlags replaces flags, it doesn't add to them
+            assertEquals(new SaveLayerRec(bounds, paint, backdrop, FilterTileMode.MIRROR, ColorSpace.getSRGB(), SaveLayerRecFlag.F16_COLOR_TYPE),
+                         named.withFlags(SaveLayerRecFlag.F16_COLOR_TYPE));
+            assertEquals(0, named.withFlags().getFlags());
         }
     }
 }

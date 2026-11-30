@@ -2,19 +2,62 @@ package io.github.humbleui.skija;
 
 import io.github.humbleui.types.*;
 import lombok.Data;
+import lombok.With;
 import org.jetbrains.annotations.*;
 
 /**
- * Contains the state used to create the layer
+ * <p>Contains the state used to create the layer.</p>
+ *
+ * <p>Start from {@code new SaveLayerRec()} and set only what you need:</p>
+ *
+ * <pre>{@code
+ * canvas.saveLayer(new SaveLayerRec()
+ *     .withBounds(bounds)
+ *     .withPaint(paint)
+ *     .withFlags(SaveLayerRecFlag.INIT_WITH_PREVIOUS));
+ * }</pre>
+ *
+ * <p>Each {@code with...} method returns a new SaveLayerRec and leaves this one unchanged.</p>
  */
-@Data
+@Data @With
 public class SaveLayerRec {
+    /**
+     * Hints at layer size limit
+     */
     @ApiStatus.Internal @Nullable public final Rect           _bounds;
+
+    /**
+     * Modifies overlay
+     */
     @ApiStatus.Internal @Nullable public final Paint          _paint;
+
     @ApiStatus.Internal @NotNull  public final ImageFilter[]  _filters;
+
+    /**
+     * If not null, this triggers the same initialization behavior as setting
+     * {@link SaveLayerRecFlag#INIT_WITH_PREVIOUS} on flags: the current layer is copied into
+     * the new layer, rather than initializing the new layer with transparent-black.
+     * This is then filtered by backdrop (respecting the current clip).
+     */
     @ApiStatus.Internal @Nullable public final ImageFilter    _backdrop;
+
+    /**
+     * If the layer is initialized with prior content (and/or with a backdrop filter) and this
+     * would require sampling outside of the available backdrop, this is the tilemode applied
+     * to the boundary of the prior layer's image.
+     */
     @ApiStatus.Internal @NotNull  public final FilterTileMode _tileMode;
+
+    /**
+     * If not null, this triggers a color space conversion when the layer is restored. It
+     * will be as if the layer's contents are drawn in this color space. Filters from
+     * backdrop and paint will be applied in this color space.
+     */
     @ApiStatus.Internal @Nullable public final ColorSpace     _colorSpace;
+
+    /**
+     * Preserves LCD text, creates with prior layer contents
+     */
     @ApiStatus.Internal           public final int            _flags;
 
     /**
@@ -168,7 +211,8 @@ public class SaveLayerRec {
      *
      * <p>A null entry draws the unfiltered layer content. An empty array uses the restore
      * paint's image filter, if any. A non-empty array cannot be combined with an image filter
-     * on the restore paint. At most 16 filters are supported.</p>
+     * on the restore paint. Skia limits the number of filters per layer
+     * ({@code SkCanvas::kMaxFiltersPerLayer}).</p>
      *
      * <p>The array is copied, but the filters are not. Keep them open until
      * {@link Canvas#saveLayer(SaveLayerRec)} returns.</p>
@@ -179,5 +223,19 @@ public class SaveLayerRec {
     @NotNull @Contract("_ -> new")
     public SaveLayerRec withFilters(@NotNull ImageFilter... filters) {
         return new SaveLayerRec(_bounds, _paint, filters, _backdrop, _tileMode, _colorSpace, _flags);
+    }
+
+    /**
+     * Returns a layer description with these flags. Replaces any flags set before.
+     *
+     * @param flags  options to modify layer
+     * @return       a new layer description with the same bounds, paint, filters and backdrop
+     */
+    @NotNull @Contract("_ -> new")
+    public SaveLayerRec withFlags(SaveLayerRecFlag... flags) {
+        int mask = 0;
+        for (SaveLayerRecFlag flag: flags)
+            mask |= flag._flag;
+        return new SaveLayerRec(_bounds, _paint, _filters, _backdrop, _tileMode, _colorSpace, mask);
     }
 }

@@ -1503,8 +1503,9 @@ public class Canvas extends Managed {
      * 
      * @param layerRec  layer state
      * @return          depth of save state stack before this call was made.
-     * @throws IllegalArgumentException if more than 16 filters are supplied, or a non-empty
-     *                                  filter array is combined with the paint's image filter
+     * @throws IllegalArgumentException if more filters are supplied than Skia allows per layer,
+     *                                  or a non-empty filter array is combined with the paint's
+     *                                  image filter
      * @throws IllegalStateException    if a filter in the array is closed
      * 
      * @see <a href="https://fiddle.skia.org/c/@Canvas_saveLayer_3">https://fiddle.skia.org/c/@Canvas_saveLayer_3</a>
