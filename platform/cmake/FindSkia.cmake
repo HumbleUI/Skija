@@ -59,10 +59,6 @@ if(NOT FREETYPE_LIBRARIES)
   set(FREETYPE_FOUND ON)
   if(ANDROID)
     find_library(FREETYPE_LIBRARY NAMES freetype2 freetype HINTS "${SKIA_LIBRARY_DIR}" ${SKIA_PATH_OPTS})
-  elseif(UNIX AND NOT APPLE)
-    # Dynamically linked because fontconfig is dynamically linked
-    # https://github.com/JetBrains/skija/issues/113
-    find_library(FREETYPE_LIBRARY freetype)
   else()
     find_library(FREETYPE_LIBRARY freetype2 HINTS "${SKIA_LIBRARY_DIR}" ${SKIA_PATH_OPTS})
   endif()

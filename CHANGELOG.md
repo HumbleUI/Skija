@@ -12,6 +12,8 @@ Added:
 
 Changed:
 
+- Skia version m143-da51f0d60e-5 -> m143-da51f0d60e-6
+- Linux: FreeType is bundled into `libskija.so` instead of loaded from the system, and symbols of bundled libraries are no longer exported
 - `Bitmap::readPixels` reads directly into the returned array, about 2x faster #125 via @vogella
 - `PathSegment::isClosedContour` is the same for all segments of a contour. Before, the last segment of an open contour and `CLOSE` reported the next contour, and with `forceClose` the last contour’s final segments reported `false`
 
@@ -26,6 +28,7 @@ Fixed:
 - `Path::iterator` took quadratic time on long contours: 400K segments took ~30 s, now linear #127 via @vladimirsamsonov
 - `PathSegmentIterator` reading freed memory if its `Path` is closed during iteration #127 via @vladimirsamsonov
 - `CLOSE` segment after a NaN point returning garbage `p0`, now the contour start #127 via @vladimirsamsonov
+- Linux: heap corruption drawing COLRv1 emoji (e.g. Noto Color Emoji on Fedora 41+) with system FreeType 2.13 or newer HumbleUI/SkiaBuild#19 via @execsuroot
 
 # 0.143.18 - Oct 11, 2026
 
