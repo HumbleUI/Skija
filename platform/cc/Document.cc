@@ -14,8 +14,8 @@ bool encode_jpeg(SkWStream* stream, const SkPixmap& pixmap, int quality) {
     return SkJpegEncoder::Encode(stream, pixmap, options);
 }
 
-std::unique_ptr<SkCodec> decode_jpeg(sk_sp<SkData> data) {
-    return SkJpegDecoder::Decode(data, nullptr, nullptr);
+std::unique_ptr<SkCodec> decode_jpeg(sk_sp<const SkData> data) {
+    return SkJpegDecoder::Decode(std::move(data), nullptr, nullptr);
 }
 
 void toSkDateTime(jlong ms, SkPDF::DateTime* dateTime) {

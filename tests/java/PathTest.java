@@ -32,7 +32,7 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "iterClosedContour");
         TestRunner.testMethod(this, "iterAfterClose");
         TestRunner.testMethod(this, "iterLarge");
-        TestRunner.testMethod(this, "iterCloseAfterNaN");
+        TestRunner.testMethod(this, "iterNonFinite");
     }
 
     public void iter() {
@@ -437,12 +437,16 @@ public class PathTest implements Executable {
         }
     }
 
-    public void iterCloseAfterNaN() {
+    public void iterNonFinite() {
         try (Path closed = new PathBuilder().moveTo(1, 2).lineTo(5, 6).lineTo(Float.NaN, 3).closePath().build();
              Path open = new PathBuilder().moveTo(1, 2).lineTo(5, 6).lineTo(Float.NaN, 3).build()) {
-            // Skia gives no point for CLOSE after NaN; like any CLOSE, it gets the contour start
-            assertEquals(new Point(1, 2), lastSegment(closed, false).getP0());
-            assertEquals(new Point(1, 2), lastSegment(open, true).getP0());
+            // Since m145 Skia does not keep points and verbs of non-finite paths
+            for (Path p : new Path[] {closed, open}) {
+                assertEquals(false, p.isFinite());
+                assertEquals(0, p.getVerbsCount());
+                assertEquals(null, lastSegment(p, false));
+                assertEquals(null, lastSegment(p, true));
+            }
         }
     }
 

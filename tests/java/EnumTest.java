@@ -237,6 +237,7 @@ public class EnumTest implements Executable {
             ColorType.A16_FLOAT.ordinal(),
             ColorType.R16G16_FLOAT.ordinal(),
             ColorType.A16_UNORM.ordinal(),
+            ColorType.R16_UNORM.ordinal(),
             ColorType.R16G16_UNORM.ordinal(),
             ColorType.R16G16B16A16_UNORM.ordinal(),
             ColorType.SRGBA_8888.ordinal(),

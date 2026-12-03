@@ -352,6 +352,9 @@ public class Codec extends Managed implements IHasImageInfo {
 
             case 9: // kUnimplemented
                 throw new UnsupportedOperationException("Unimplemented: This method is not implemented by this codec");
+
+            case 10: // kOutOfMemory
+                throw new RuntimeException("Out of memory: The memory allocation exceeded the provided budget");
         }
     }
 

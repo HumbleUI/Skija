@@ -199,7 +199,7 @@ public enum ColorType {
     RGBA_F32,     
 
 
-    // The following 8 colortypes are just for reading from - not for rendering to
+    // The following 9 colortypes are just for reading from - not for rendering to
 
     /**
      * <p>Two channel RG data (8 bits per channel). Blue is forced to 0,
@@ -232,6 +232,14 @@ public enum ColorType {
      * <p>Bits: [A:15..0]</p>
      */
     A16_UNORM,         
+
+    /**
+     * <p>Single channel data (16 bits) interpreted as red. G and B are forced
+     * to 0, alpha is forced to opaque.</p>
+     *
+     * <p>Bits: [R:15..0]</p>
+     */
+    R16_UNORM,
 
     /**
      * <p>Two channel RG data (16 bits per channel) packed into a LE
@@ -305,6 +313,7 @@ public enum ColorType {
             case RGBA_F32:           return 16;
             case R8G8_UNORM:         return 2;
             case A16_UNORM:          return 2;
+            case R16_UNORM:          return 2;
             case R16G16_UNORM:       return 4;
             case A16_FLOAT:          return 2;
             case R16G16_FLOAT:       return 4;
@@ -339,6 +348,7 @@ public enum ColorType {
             case RGBA_F32:           return 4;
             case R8G8_UNORM:         return 1;
             case A16_UNORM:          return 1;
+            case R16_UNORM:          return 1;
             case R16G16_UNORM:       return 2;
             case A16_FLOAT:          return 1;
             case R16G16_FLOAT:       return 2;
@@ -414,6 +424,7 @@ public enum ColorType {
             case BGR_101010X:
             case BGR_101010X_XR:
             case RGB_F16F16F16X:
+            case R16_UNORM:
             case R8_UNORM:
                 alphaType = ColorAlphaType.OPAQUE;
                 break;
@@ -445,6 +456,7 @@ public enum ColorType {
             case RGBA_F32:           return ColorChannelFlag.RGBA._value;
             case R8G8_UNORM:         return ColorChannelFlag.RG._value;
             case A16_UNORM:          return ColorChannelFlag.ALPHA._value;
+            case R16_UNORM:          return ColorChannelFlag.RED._value;
             case R16G16_UNORM:       return ColorChannelFlag.RG._value;
             case A16_FLOAT:          return ColorChannelFlag.ALPHA._value;
             case R16G16_FLOAT:       return ColorChannelFlag.RG._value;

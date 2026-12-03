@@ -208,6 +208,7 @@ extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_test_EnumTe
         kA16_float_SkColorType,
         kR16G16_float_SkColorType,
         kA16_unorm_SkColorType,
+        kR16_unorm_SkColorType,
         kR16G16_unorm_SkColorType,
         kR16G16B16A16_unorm_SkColorType,
         kSRGBA_8888_SkColorType,
