@@ -2,7 +2,7 @@ package io.github.humbleui.skija.examples.jwm;
 
 import java.util.*;
 import java.util.function.*;
-import lombok.*;
+import lombok.SneakyThrows;
 import org.jetbrains.annotations.*;
 import io.github.humbleui.jwm.*;
 import io.github.humbleui.jwm.skija.*;

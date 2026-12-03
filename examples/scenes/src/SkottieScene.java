@@ -5,7 +5,7 @@ import java.net.*;
 import java.nio.file.*;
 import java.nio.file.Path;
 import java.util.stream.*;
-import lombok.*;
+import lombok.SneakyThrows;
 import io.github.humbleui.skija.*;
 import io.github.humbleui.skija.resources.*;
 import io.github.humbleui.skija.sksg.*;

@@ -1,7 +1,7 @@
 package io.github.humbleui.skija.examples.scenes;
 
 import java.util.*;
-import lombok.*;
+import lombok.SneakyThrows;
 import io.github.humbleui.skija.*;
 
 public class Scenes {
@@ -24,6 +24,7 @@ public class Scenes {
         scenes.put("Empty", null);
         scenes.put("Figma", null);
         scenes.put("Font", null);
+        scenes.put("Font Fallback", null);
         scenes.put("Font Rendering", null);
         scenes.put("Font Size", null);
         scenes.put("Font Variations", null);

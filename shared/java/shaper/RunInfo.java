@@ -12,6 +12,11 @@ public class RunInfo {
     public       long  _fontPtr;
 
     public final int   _bidiLevel;
+    /** ISO 15924 script tag, e.g. <code>FourByteTag.fromString("Latn")</code>, or 0 if unknown */
+    public final int   _scriptTag;
+    /** BCP 47 language, empty if unknown */
+    @NotNull
+    public final String _language;
     public final float _advanceX;
     public final float _advanceY;
     public final long  _glyphCount;
@@ -21,8 +26,14 @@ public class RunInfo {
     public final int  _rangeSize;
 
     public RunInfo(long fontPtr, int biDiLevel, float advanceX, float advanceY, long glyphCount, int rangeBegin, int rangeSize) {
+        this(fontPtr, biDiLevel, 0, "", advanceX, advanceY, glyphCount, rangeBegin, rangeSize);
+    }
+
+    public RunInfo(long fontPtr, int biDiLevel, int scriptTag, @Nullable String language, float advanceX, float advanceY, long glyphCount, int rangeBegin, int rangeSize) {
         _fontPtr = fontPtr;
         _bidiLevel = biDiLevel;
+        _scriptTag = scriptTag;
+        _language = language == null ? "" : language;
         _advanceX = advanceX;
         _advanceY = advanceY;
         _glyphCount = glyphCount;

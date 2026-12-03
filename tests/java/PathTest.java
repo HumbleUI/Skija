@@ -22,6 +22,7 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "isShape");
         TestRunner.testMethod(this, "checks");
         TestRunner.testMethod(this, "storage");
+        TestRunner.testMethod(this, "setLastPoint");
         TestRunner.testMethod(this, "coords");
         TestRunner.testMethod(this, "swap");
         TestRunner.testMethod(this, "contains");
@@ -186,6 +187,16 @@ public class PathTest implements Executable {
         }
     }
 
+    public void setLastPoint() {
+        // setLastPoint does nothing on an empty builder
+        try (var b = new PathBuilder()) {
+            b.setLastPoint(1, 2);
+            assertEquals(0, b.countPoints());
+            b.moveTo(3, 4).lineTo(5, 6).setLastPoint(7, 8);
+            assertArrayEquals(new Point[] { new Point(3, 4), new Point(7, 8) }, b.getPoints());
+        }
+    }
+
     public void storage() {
         Path subpath = new PathBuilder().lineTo(40, 40).lineTo(40, 0).lineTo(0, 40).lineTo(0, 0).closePath().build();
         for (PathBuilder b: new PathBuilder[] {
@@ -204,7 +215,7 @@ public class PathTest implements Executable {
 
                 assertArrayEquals(new Point[] { p0, p1, p2, p3, p4 }, b.getPoints());
                 assertEquals(p4, b.getLastPt());
-                b.setLastPt(p5);
+                b.setLastPoint(p5);
                 assertArrayEquals(new Point[] { p0, p1, p2, p3, p5 }, b.getPoints());
                 assertEquals(p5, b.getLastPt());
 

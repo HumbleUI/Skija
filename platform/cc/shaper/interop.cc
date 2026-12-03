@@ -113,7 +113,7 @@ namespace skija {
             void onLoad(JNIEnv* env) {
                 jclass local = env->FindClass("io/github/humbleui/skija/shaper/RunInfo");
                 cls  = static_cast<jclass>(env->NewGlobalRef(local));
-                ctor = env->GetMethodID(cls, "<init>", "(JIFFJII)V");
+                ctor = env->GetMethodID(cls, "<init>", "(JIILjava/lang/String;FFJII)V");
                 _fontPtr = env->GetFieldID(cls, "_fontPtr", "J");
             }
 
@@ -123,11 +123,14 @@ namespace skija {
 
             jobject toJava(JNIEnv* env, const SkShaper::RunHandler::RunInfo& info, size_t begin, size_t end) {
                 SkFont* font = new SkFont(info.fFont);
+                skija::AutoLocal<jstring> language(env, env->NewStringUTF(info.fLanguage ? info.fLanguage : ""));
                 return env->NewObject(
-                    cls, 
+                    cls,
                     ctor,
                     reinterpret_cast<jlong>(font),
                     info.fBidiLevel,
+                    static_cast<jint>(info.fScript),
+                    language.get(),
                     info.fAdvance.fX,
                     info.fAdvance.fY,
                     info.glyphCount,

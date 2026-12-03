@@ -123,7 +123,7 @@ public class Codec extends Managed implements IHasImageInfo {
     public Codec readPixels(Bitmap bitmap) {
         try {
             Stats.onNativeCall();
-            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), 0, -1));
+            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), 0, -1, 0));
             return this;
         } finally {
             ReferenceUtil.reachabilityFence(bitmap);
@@ -166,7 +166,7 @@ public class Codec extends Managed implements IHasImageInfo {
     public Codec readPixels(Bitmap bitmap, int frame) {
         try {
             Stats.onNativeCall();
-            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), frame, -1));
+            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), frame, -1, 0));
             return this;
         } finally {
             ReferenceUtil.reachabilityFence(bitmap);
@@ -208,13 +208,33 @@ public class Codec extends Managed implements IHasImageInfo {
      */
     @NotNull @Contract("_ -> this")
     public Codec readPixels(Bitmap bitmap, int frame, int priorFrame) {
+        return readPixels(bitmap, frame, priorFrame, 0);
+    }
+
+    /**
+     * <p>Same as {@link #readPixels(Bitmap, int, int)}, but fails if decoding
+     * would allocate more than <code>maxDecodeMemory</code> bytes in total.</p>
+     *
+     * <p>Use it to limit memory spent on untrusted images. Not every decoder
+     * honors the budget: as of Skia m145, only JPEG does.</p>
+     *
+     * @param bitmap           the description of the format (config, size) expected by the caller
+     * @param frame            index of the frame in multi-frame image to decode, 0 for still images
+     * @param priorFrame       index of the frame already in bitmap, or -1 if none
+     * @param maxDecodeMemory  decoding budget in bytes, 0 means no limit
+     * @return                 this
+     * @throws RuntimeException if the decoding budget is exceeded
+     */
+    @NotNull @Contract("_, _, _, _ -> this")
+    public Codec readPixels(Bitmap bitmap, int frame, int priorFrame, long maxDecodeMemory) {
         try {
+            assert maxDecodeMemory >= 0 : "maxDecodeMemory must be >= 0, got " + maxDecodeMemory;
             Stats.onNativeCall();
-            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), frame, priorFrame));
+            _validateResult(_nReadPixels(_ptr, Native.getPtr(bitmap), frame, priorFrame, maxDecodeMemory));
             return this;
         } finally {
             ReferenceUtil.reachabilityFence(bitmap);
-        }        
+        }
     }
 
     /**
@@ -369,7 +389,7 @@ public class Codec extends Managed implements IHasImageInfo {
     @ApiStatus.Internal public static native long _nGetSize(long ptr);
     @ApiStatus.Internal public static native int _nGetEncodedOrigin(long ptr);
     @ApiStatus.Internal public static native int _nGetEncodedImageFormat(long ptr);
-    @ApiStatus.Internal public static native int _nReadPixels(long ptr, long bitmapPtr, int frame, int priorFrame);
+    @ApiStatus.Internal public static native int _nReadPixels(long ptr, long bitmapPtr, int frame, int priorFrame, long maxDecodeMemory);
     @ApiStatus.Internal public static native int _nGetFrameCount(long ptr);
     @ApiStatus.Internal public static native int _nIsAnimated(long ptr);
     @ApiStatus.Internal public static native AnimationFrameInfo _nGetFrameInfo(long ptr, int frame);

@@ -1,6 +1,6 @@
 package io.github.humbleui.skija.examples.scenes;
 
-import lombok.*;
+import lombok.SneakyThrows;
 import java.nio.file.Files;
 import java.util.*;
 import io.github.humbleui.skija.*;

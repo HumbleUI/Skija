@@ -6,11 +6,13 @@ import java.io.*;
 import java.nio.charset.*;
 
 import io.github.humbleui.skija.Canvas;
+import io.github.humbleui.skija.ImageInfo;
 import io.github.humbleui.skija.OutputWStream;
 import io.github.humbleui.skija.Paint;
 import io.github.humbleui.skija.PaintMode;
 import io.github.humbleui.skija.Path;
 import io.github.humbleui.skija.PathBuilder;
+import io.github.humbleui.skija.Surface;
 import io.github.humbleui.types.Rect;
 import io.github.humbleui.skija.test.*;
 import io.github.humbleui.skija.test.runner.*;
@@ -51,6 +53,24 @@ public class SVGCanvasTest implements Executable {
                                "</svg>").replaceAll("'", "\"");
             String svg = bout.toString(StandardCharsets.UTF_8);
             assertEquals(expected, svg);
+        }
+
+        TestRunner.testMethod(this, "drawImage");
+    }
+
+    public void drawImage() throws Exception {
+        try (var bout = new ByteArrayOutputStream();
+             var wout = new OutputWStream(bout);
+             var surface = Surface.makeRaster(ImageInfo.makeN32Premul(4, 4)))
+        {
+            surface.getCanvas().clear(0xFFCC3344);
+            try (var image = surface.makeImageSnapshot()) {
+                var canvas = SVGCanvas.make(Rect.makeLTRB(0, 0, 200, 200), wout);
+                canvas.drawImage(image, 10, 20);
+                canvas.close();
+            }
+            String svg = bout.toString(StandardCharsets.UTF_8);
+            assertEquals(true, svg.contains("data:image/png;base64,iVBORw0KGgo"));
         }
     }
 

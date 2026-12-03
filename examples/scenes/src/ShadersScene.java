@@ -4,6 +4,8 @@ import io.github.humbleui.skija.*;
 import io.github.humbleui.types.*;
 
 public class ShadersScene extends Scene {
+    public final Font inter9 = new Font(inter, 9);
+
     @Override
     public void draw(Canvas canvas, int width, int height, float dpi, int xpos, int ypos) {
         canvas.translate(20, 20);
@@ -11,6 +13,8 @@ public class ShadersScene extends Scene {
         drawShaders(canvas);
         drawNoise(canvas);
         drawGradients(canvas);
+        drawGradientColorSpaces(canvas);
+        drawGradientHueMethods(canvas);
         drawLinearCS(canvas);
         drawBlending(canvas);
     }
@@ -186,6 +190,44 @@ public class ShadersScene extends Scene {
         canvas.translate(0, 70);
     }
 
+    private void drawGradientColorSpaces(Canvas canvas) {
+        canvas.save();
+        try (Paint fill = new Paint()) {
+            for (GradientColorSpace cs: GradientColorSpace.values()) {
+                try (var sh = Shader.makeLinearGradient(0, 0, 60, 0, new int[] { 0xFFFF1654, 0xFF247BA0 }, null, GradientStyle.DEFAULT.withColorSpace(cs))) {
+                    fill.setShader(sh);
+                    canvas.drawRect(Rect.makeXYWH(0, 0, 60, 60), fill);
+                    String[] label = cs.toString().split("_", 2);
+                    canvas.drawString(label[0], 0, 72, inter9, blackFill);
+                    if (label.length > 1)
+                        canvas.drawString(label[1], 0, 83, inter9, blackFill);
+                    canvas.translate(85, 0);
+                }
+            }
+        }
+        canvas.restore();
+        canvas.translate(0, 95);
+    }
+
+    private void drawGradientHueMethods(Canvas canvas) {
+        canvas.save();
+        try (Paint fill = new Paint()) {
+            for (GradientColorSpace cs: new GradientColorSpace[] { GradientColorSpace.HSL, GradientColorSpace.OKLCH }) {
+                for (GradientHueMethod hm: GradientHueMethod.values()) {
+                    try (var sh = Shader.makeLinearGradient(0, 0, 60, 0, new int[] { 0xFFFF0000, 0xFF0000FF }, null, GradientStyle.DEFAULT.withColorSpace(cs).withHueMethod(hm))) {
+                        fill.setShader(sh);
+                        canvas.drawRect(Rect.makeXYWH(0, 0, 60, 60), fill);
+                        canvas.drawString(cs.toString(), 0, 72, inter9, blackFill);
+                        canvas.drawString(hm.toString(), 0, 83, inter9, blackFill);
+                        canvas.translate(85, 0);
+                    }
+                }
+            }
+        }
+        canvas.restore();
+        canvas.translate(0, 95);
+    }
+
     private Shader linearCS(float x0, float y0, float x1, float y1, int colorFrom, int colorTo, ColorSpace cs, int steps) {
         Color4f from = ColorSpace.getSRGB().convert(cs, new Color4f(colorFrom));
         Color4f to = ColorSpace.getSRGB().convert(cs, new Color4f(colorTo));
@@ -244,7 +286,7 @@ public class ShadersScene extends Scene {
 
         try (Paint fill = new Paint();
              Shader gr1 = Shader.makeLinearGradient(0, 0, 0, 100, new int[] {pink, purple});
-             Shader gr2 = Shader.makeLinearGradient(0, 0, 400, 0, new int[] {orange, transparentBlack});
+             Shader gr2 = Shader.makeLinearGradient(0, 0, 400, 0, new int[] {orange, transparentBlack}, null, GradientStyle.DEFAULT.withPremul(true));
              Shader gr3 = Shader.makeLinearGradient(0, 0, 400, 0, new int[] {orange, transparentBlack}, null, GradientStyle.DEFAULT.withPremul(false));
              Shader gr4 = Shader.makeBlend(BlendMode.SRC_OVER, gr1, gr2);)
         {

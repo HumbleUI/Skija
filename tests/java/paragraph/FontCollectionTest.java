@@ -89,6 +89,15 @@ public class FontCollectionTest implements Executable {
             assertEquals(refCnt, t1.getRefCount());
         }
 
+        // families hint
+        String family;
+        try (var t = fc.defaultFallback(65 /* A */, FontStyle.NORMAL, "en-US")) {
+            family = t.getFamilyName();
+        }
+        try (var t = fc.defaultFallback(65 /* A */, new String[] { family }, FontStyle.NORMAL, "en-US", null)) {
+            assertEquals(family, t.getFamilyName());
+        }
+
         fc.close();
         fm.close();
     }

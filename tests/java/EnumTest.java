@@ -42,6 +42,8 @@ public class EnumTest implements Executable {
         TestRunner.testMethod(this, "fontSlant");
         TestRunner.testMethod(this, "fontWeight");
         TestRunner.testMethod(this, "fontWidth");
+        TestRunner.testMethod(this, "gradientColorSpace");
+        TestRunner.testMethod(this, "gradientHueMethod");
         TestRunner.testMethod(this, "inversionMode");
         TestRunner.testMethod(this, "mipmapMode");
         TestRunner.testMethod(this, "paintMode");
@@ -594,6 +596,45 @@ public class EnumTest implements Executable {
         TestRunner.assertArrayEquals(nativeOrdinals, javaOrdinals);
     }
 
+    public void gradientColorSpace() throws Exception {
+        int[] nativeOrdinals = _nGetGradientColorSpaceOrdinals();
+        int[] javaOrdinals = {
+            GradientColorSpace.DESTINATION.ordinal(),
+            GradientColorSpace.SRGB_LINEAR.ordinal(),
+            GradientColorSpace.LAB.ordinal(),
+            GradientColorSpace.OKLAB.ordinal(),
+            GradientColorSpace.OKLAB_GAMUT_MAP.ordinal(),
+            GradientColorSpace.LCH.ordinal(),
+            GradientColorSpace.OKLCH.ordinal(),
+            GradientColorSpace.OKLCH_GAMUT_MAP.ordinal(),
+            GradientColorSpace.SRGB.ordinal(),
+            GradientColorSpace.HSL.ordinal(),
+            GradientColorSpace.HWB.ordinal(),
+            GradientColorSpace.DISPLAY_P3.ordinal(),
+            GradientColorSpace.REC2020.ordinal(),
+            GradientColorSpace.PROPHOTO_RGB.ordinal(),
+            GradientColorSpace.A98_RGB.ordinal(),
+
+            // last value
+            GradientColorSpace.A98_RGB.ordinal()
+        };
+        TestRunner.assertArrayEquals(nativeOrdinals, javaOrdinals);
+    }
+
+    public void gradientHueMethod() throws Exception {
+        int[] nativeOrdinals = _nGetGradientHueMethodOrdinals();
+        int[] javaOrdinals = {
+            GradientHueMethod.SHORTER.ordinal(),
+            GradientHueMethod.LONGER.ordinal(),
+            GradientHueMethod.INCREASING.ordinal(),
+            GradientHueMethod.DECREASING.ordinal(),
+
+            // last value
+            GradientHueMethod.DECREASING.ordinal()
+        };
+        TestRunner.assertArrayEquals(nativeOrdinals, javaOrdinals);
+    }
+
     public void inversionMode() throws Exception {
         int[] nativeOrdinals = _nGetInversionModeOrdinals();
         int[] javaOrdinals = {
@@ -1110,6 +1151,8 @@ public class EnumTest implements Executable {
     public static native int[] _nGetFontSlantOrdinals();
     public static native int[] _nGetFontWeightOrdinals();
     public static native int[] _nGetFontWidthOrdinals();
+    public static native int[] _nGetGradientColorSpaceOrdinals();
+    public static native int[] _nGetGradientHueMethodOrdinals();
     public static native int[] _nGetInversionModeOrdinals();
     public static native int[] _nGetMipmapModeOrdinals();
     public static native int[] _nGetPaintModeOrdinals();

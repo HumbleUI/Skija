@@ -1498,30 +1498,28 @@ public class PathBuilder extends Managed {
     }
 
     /**
-     * Sets the last point on the path. If {@link Point} array is empty, append
-     * {@link PathVerb#MOVE} to verb array and append p to {@link Point} array.
+     * Changes the last point in the builder. If the builder is empty, does nothing.
      *
      * @param x  x-coordinate
      * @param y  y-coordinate
      * @return   reference to PathBuilder
      */
     @NotNull @Contract("_, _ -> this")
-    public PathBuilder setLastPt(float x, float y) {
+    public PathBuilder setLastPoint(float x, float y) {
         Stats.onNativeCall();
-        _nSetLastPt(_ptr, x, y);
+        _nSetLastPoint(_ptr, x, y);
         return this;
     }
 
     /**
-     * Sets the last point on the path. If {@link Point} array is empty, append
-     * {@link PathVerb#MOVE} to verb array and append p to {@link Point} array.
+     * Changes the last point in the builder. If the builder is empty, does nothing.
      *
      * @param p  point to set
      * @return   reference to PathBuilder
      */
     @NotNull @Contract("_ -> this")
-    public PathBuilder setLastPt(@NotNull Point p) {
-        return setLastPt(p._x, p._y);
+    public PathBuilder setLastPoint(@NotNull Point p) {
+        return setLastPoint(p._x, p._y);
     }
 
     /**
@@ -1658,7 +1656,7 @@ public class PathBuilder extends Managed {
     public static native boolean _nIsEmpty(long ptr);
     public static native Point   _nGetLastPt(long ptr);
     public static native void    _nSetPoint(long ptr, int index, float x, float y);
-    public static native void    _nSetLastPt(long ptr, float x, float y);
+    public static native void    _nSetLastPoint(long ptr, float x, float y);
     public static native int     _nCountPoints(long ptr);
     public static native boolean _nIsInverseFillType(long ptr);
     public static native Point[] _nGetPoints(long ptr);

@@ -3,20 +3,23 @@ package io.github.humbleui.skija;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.With;
-import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.*;
 
 @AllArgsConstructor @Data @With
 public class GradientStyle {
-    @ApiStatus.Internal public static final int _INTERPOLATE_PREMUL = 1;
-    public static GradientStyle DEFAULT = new GradientStyle(FilterTileMode.CLAMP, true, null);
+    public static GradientStyle DEFAULT = new GradientStyle(FilterTileMode.CLAMP, false, null);
 
-    @ApiStatus.Internal public final FilterTileMode _tileMode;
-    @ApiStatus.Internal public final boolean _premul;
-    @ApiStatus.Internal public final Matrix33 _localMatrix;
+    @ApiStatus.Internal @NotNull  public final FilterTileMode _tileMode;
+    /** By default (false) gradients will interpolate their colors in unpremul space and then premultiply each of the results. By setting this to true, the gradients will premultiply their colors first, and then interpolate between them. */
+    @ApiStatus.Internal           public final boolean _premul;
+    @ApiStatus.Internal @Nullable public final Matrix33 _localMatrix;
+    /** Color space to interpolate colors in. {@link GradientColorSpace#DESTINATION} by default. */
+    @ApiStatus.Internal @NotNull  public final GradientColorSpace _colorSpace;
+    /** How to interpolate hue. Only relevant for LCH, OKLCH, HSL and HWB color spaces. {@link GradientHueMethod#SHORTER} by default. */
+    @ApiStatus.Internal @NotNull  public final GradientHueMethod _hueMethod;
 
-    @ApiStatus.Internal
-    public int _getFlags() {
-        return 0 | (_premul ? _INTERPOLATE_PREMUL : 0);
+    public GradientStyle(@NotNull FilterTileMode tileMode, boolean premul, @Nullable Matrix33 localMatrix) {
+        this(tileMode, premul, localMatrix, GradientColorSpace.DESTINATION, GradientHueMethod.SHORTER);
     }
 
     @ApiStatus.Internal

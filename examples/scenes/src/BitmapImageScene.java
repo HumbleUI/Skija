@@ -66,6 +66,17 @@ public class BitmapImageScene extends Scene {
             advance(canvas, width);
         }
 
+        // Image.readPixels into R16_UNORM: keeps only the red channel, 16 bits
+        try (var bitmap = new Bitmap();) {
+            bitmap.allocPixels(new ImageInfo(400, 400, ColorType.R16_UNORM, ColorAlphaType.OPAQUE));
+            image.readPixels(bitmap);
+            try (var image = Image.makeRasterFromBitmap(bitmap.setImmutable());) {
+                canvas.drawImageRect(image, Rect.makeXYWH(0, 0, 200, 200));
+            }
+            canvas.drawString("ColorType.R16_UNORM", 0, 220, inter13, blackFill);
+            advance(canvas, width);
+        }
+
         byte[] pixels;
         ImageInfo info;
 

@@ -17,6 +17,7 @@
 #include "SkFont.h"
 #include "SkFontStyle.h"
 #include "SkFontTypes.h"
+#include "SkGradient.h"
 #include "SkHighContrastFilter.h"
 #include "SkImageInfo.h"
 #include "SkJpegEncoder.h"
@@ -587,6 +588,47 @@ extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_test_EnumTe
         SkFontStyle::kExpanded_Width,
         SkFontStyle::kExtraExpanded_Width,
         SkFontStyle::kUltraExpanded_Width,
+    };
+    size_t len = sizeof(values) / sizeof(values[0]);
+    jintArray result = env->NewIntArray(len);
+    env->SetIntArrayRegion(result, 0, len, values);
+    return result;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_test_EnumTest__1nGetGradientColorSpaceOrdinals
+  (JNIEnv* env, jclass jclass) {
+    jint values[] = {
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kDestination),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kSRGBLinear),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kLab),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kOKLab),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kOKLabGamutMap),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kLCH),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kOKLCH),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kOKLCHGamutMap),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kSRGB),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kHSL),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kHWB),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kDisplayP3),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kRec2020),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kProphotoRGB),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kA98RGB),
+        static_cast<jint>(SkGradient::Interpolation::ColorSpace::kLastColorSpace),
+    };
+    size_t len = sizeof(values) / sizeof(values[0]);
+    jintArray result = env->NewIntArray(len);
+    env->SetIntArrayRegion(result, 0, len, values);
+    return result;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_test_EnumTest__1nGetGradientHueMethodOrdinals
+  (JNIEnv* env, jclass jclass) {
+    jint values[] = {
+        static_cast<jint>(SkGradient::Interpolation::HueMethod::kShorter),
+        static_cast<jint>(SkGradient::Interpolation::HueMethod::kLonger),
+        static_cast<jint>(SkGradient::Interpolation::HueMethod::kIncreasing),
+        static_cast<jint>(SkGradient::Interpolation::HueMethod::kDecreasing),
+        static_cast<jint>(SkGradient::Interpolation::HueMethod::kLastHueMethod),
     };
     size_t len = sizeof(values) / sizeof(values[0]);
     jintArray result = env->NewIntArray(len);

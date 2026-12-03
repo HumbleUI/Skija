@@ -100,10 +100,27 @@ public class FontCollection extends RefCnt {
 
     @Nullable
     public Typeface defaultFallback(int unicode, @NotNull FontStyle style, @NotNull String locale, @Nullable FontArguments fontArguments) {
+        return defaultFallback(unicode, new String[0], style, locale, fontArguments);
+    }
+
+    /**
+     * <p>Finds any font in the available font managers that resolves the unicode codepoint.</p>
+     *
+     * @param unicode        codepoint to resolve
+     * @param families       requested font families; the first one, if any, is passed to
+     *                       the font manager as a hint (see {@link FontMgr#matchFamilyStyleCharacter})
+     * @param style          font style
+     * @param locale         BCP 47 locale, may be empty
+     * @param fontArguments  font arguments to apply to the found typeface, may be null
+     * @return               typeface or null if nothing resolves the codepoint
+     */
+    @Nullable
+    public Typeface defaultFallback(int unicode, @NotNull String[] families, @NotNull FontStyle style, @NotNull String locale, @Nullable FontArguments fontArguments) {
         try {
+            assert families != null : "Can't defaultFallback with families == null";
             assert locale != null : "Can't defaultFallback with locale == null";
             Stats.onNativeCall();
-            long ptr = _nDefaultFallbackChar(_ptr, unicode, style._value, locale, fontArguments);
+            long ptr = _nDefaultFallbackChar(_ptr, unicode, families, style._value, locale, fontArguments);
             return ptr == 0 ? null : new Typeface(ptr);
         } finally {
             ReferenceUtil.reachabilityFence(this);
@@ -148,7 +165,7 @@ public class FontCollection extends RefCnt {
     public static native long   _nSetDefaultFontManager(long ptr, long fontManagerPtr, String defaultFamilyName);
     public static native long   _nGetFallbackManager(long ptr);
     public static native long[] _nFindTypefaces(long ptr, String[] familyNames, int fontStyle);
-    public static native long   _nDefaultFallbackChar(long ptr, int unicode, int fontStyle, String locale, FontArguments fontArguments);
+    public static native long   _nDefaultFallbackChar(long ptr, int unicode, String[] families, int fontStyle, String locale, FontArguments fontArguments);
     public static native long   _nDefaultFallback(long ptr);
     public static native long   _nSetEnableFallback(long ptr, boolean value);
     public static native long   _nGetParagraphCache(long ptr);

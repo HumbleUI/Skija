@@ -75,10 +75,10 @@ extern "C" JNIEXPORT jlongArray JNICALL Java_io_github_humbleui_skija_paragraph_
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_paragraph_FontCollection__1nDefaultFallbackChar
-  (JNIEnv* env, jclass jclass, jlong ptr, jint unicode, jint fontStyle, jstring locale, jobject fontArgumentsObj) {
+  (JNIEnv* env, jclass jclass, jlong ptr, jint unicode, jobjectArray familiesArray, jint fontStyle, jstring locale, jobject fontArgumentsObj) {
     FontCollection* instance = reinterpret_cast<FontCollection*>(static_cast<uintptr_t>(ptr));
 
-    std::vector<SkString> families;
+    std::vector<SkString> families = skStringVector(env, familiesArray);
     optional<SkFontArguments> fontArgs;
     if (fontArgumentsObj == nullptr) {
       return reinterpret_cast<jlong>(instance->defaultFallback(unicode, families, skija::FontStyle::fromJava(fontStyle), *skString(env, locale), fontArgs).release());

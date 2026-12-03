@@ -140,7 +140,7 @@ public class Shader extends RuntimeEffectChild {
     public static Shader makeLinearGradient(float x0, float y0, float x1, float y1, int[] colors, float[] positions, GradientStyle style) {
         assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
         Stats.onNativeCall();
-        return new Shader(_nMakeLinearGradient(x0, y0, x1, y1, colors, positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+        return new Shader(_nMakeLinearGradient(x0, y0, x1, y1, colors, positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
     }
 
     public static Shader makeLinearGradient(Point p0, Point p1, Color4f[] colors, ColorSpace cs, float[] positions, GradientStyle style) {
@@ -151,7 +151,7 @@ public class Shader extends RuntimeEffectChild {
         try {
             assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
             Stats.onNativeCall();
-            return new Shader(_nMakeLinearGradientCS(x0, y0, x1, y1, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+            return new Shader(_nMakeLinearGradientCS(x0, y0, x1, y1, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
         } finally {
             ReferenceUtil.reachabilityFence(cs);
         }
@@ -182,7 +182,7 @@ public class Shader extends RuntimeEffectChild {
     public static Shader makeRadialGradient(float x, float y, float r, int[] colors, float[] positions, GradientStyle style) {
         assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
         Stats.onNativeCall();
-        return new Shader(_nMakeRadialGradient(x, y, r, colors, positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+        return new Shader(_nMakeRadialGradient(x, y, r, colors, positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
     }
 
     public static Shader makeRadialGradient(Point center, float r, Color4f[] colors, ColorSpace cs, float[] positions, GradientStyle style) {
@@ -193,7 +193,7 @@ public class Shader extends RuntimeEffectChild {
         try {
             assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
             Stats.onNativeCall();
-            return new Shader(_nMakeRadialGradientCS(x, y, r, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+            return new Shader(_nMakeRadialGradientCS(x, y, r, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
         } finally {
             ReferenceUtil.reachabilityFence(cs);
         }
@@ -224,7 +224,7 @@ public class Shader extends RuntimeEffectChild {
     public static Shader makeTwoPointConicalGradient(float x0, float y0, float r0, float x1, float y1, float r1, int[] colors, float[] positions, GradientStyle style) {
         assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
         Stats.onNativeCall();
-        return new Shader(_nMakeTwoPointConicalGradient(x0, y0, r0, x1, y1, r1, colors, positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+        return new Shader(_nMakeTwoPointConicalGradient(x0, y0, r0, x1, y1, r1, colors, positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
     }
 
     public static Shader makeTwoPointConicalGradient(Point p0, float r0, Point p1, float r1, Color4f[] colors, ColorSpace cs, float[] positions, GradientStyle style) {
@@ -235,7 +235,7 @@ public class Shader extends RuntimeEffectChild {
         try {
             assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
             Stats.onNativeCall();
-            return new Shader(_nMakeTwoPointConicalGradientCS(x0, y0, r0, x1, y1, r1, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+            return new Shader(_nMakeTwoPointConicalGradientCS(x0, y0, r0, x1, y1, r1, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
         } finally {
             ReferenceUtil.reachabilityFence(cs);
         }
@@ -274,7 +274,7 @@ public class Shader extends RuntimeEffectChild {
     public static Shader makeSweepGradient(float x, float y, float startAngle, float endAngle, int[] colors, float[] positions, GradientStyle style) {
         assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
         Stats.onNativeCall();
-        return new Shader(_nMakeSweepGradient(x, y, startAngle, endAngle, colors, positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+        return new Shader(_nMakeSweepGradient(x, y, startAngle, endAngle, colors, positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
     }
 
     public static Shader makeSweepGradient(Point center, float startAngle, float endAngle, Color4f[] colors, ColorSpace cs, float[] positions, GradientStyle style) {
@@ -285,7 +285,7 @@ public class Shader extends RuntimeEffectChild {
         try {
             assert positions == null || colors.length == positions.length : "colors.length " + colors.length + "!= positions.length " + positions.length;
             Stats.onNativeCall();
-            return new Shader(_nMakeSweepGradientCS(x, y, startAngle, endAngle, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style._getFlags(), style._getMatrixArray()));
+            return new Shader(_nMakeSweepGradientCS(x, y, startAngle, endAngle, Color4f.flattenArray(colors), Native.getPtr(cs), positions, style.getTileMode().ordinal(), style.isPremul(), style.getColorSpace().ordinal(), style.getHueMethod().ordinal(), style._getMatrixArray()));
         } finally {
             ReferenceUtil.reachabilityFence(cs);
         }
@@ -394,14 +394,14 @@ public class Shader extends RuntimeEffectChild {
     public static native long _nMakeWithLocalMatrix(long ptr, float[] matrix);
     public static native long _nMakeWithWorkingColorSpace(long ptr, long inputColorSpacePtr, long outputColorSpacePtr);
     public static native long _nMakeWithColorFilter(long ptr, long colorFilterPtr);
-    public static native long _nMakeLinearGradient(float x0, float y0, float x1, float y1, int[] colors, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeLinearGradientCS(float x0, float y0, float x1, float y1, float[] colors, long colorSpacePtr, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeRadialGradient(float x, float y, float r, int[] colors, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeRadialGradientCS(float x, float y, float r, float[] colors, long colorSpacePtr, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeTwoPointConicalGradient(float x0, float y0, float r0, float x1, float y1, float r1, int[] colors, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeTwoPointConicalGradientCS(float x0, float y0, float r0, float x1, float y1, float r1, float[] colors, long colorSpacePtr, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeSweepGradient(float x, float y, float startAngle, float endAngle, int[] colors, float[] positions, int tileType, int flags, float[] matrix);
-    public static native long _nMakeSweepGradientCS(float x, float y, float startAngle, float endAngle, float[] colors, long colorSpacePtr, float[] positions, int tileType, int flags, float[] matrix);
+    public static native long _nMakeLinearGradient(float x0, float y0, float x1, float y1, int[] colors, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeLinearGradientCS(float x0, float y0, float x1, float y1, float[] colors, long colorSpacePtr, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeRadialGradient(float x, float y, float r, int[] colors, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeRadialGradientCS(float x, float y, float r, float[] colors, long colorSpacePtr, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeTwoPointConicalGradient(float x0, float y0, float r0, float x1, float y1, float r1, int[] colors, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeTwoPointConicalGradientCS(float x0, float y0, float r0, float x1, float y1, float r1, float[] colors, long colorSpacePtr, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeSweepGradient(float x, float y, float startAngle, float endAngle, int[] colors, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
+    public static native long _nMakeSweepGradientCS(float x, float y, float startAngle, float endAngle, float[] colors, long colorSpacePtr, float[] positions, int tileType, boolean premul, int colorSpace, int hueMethod, float[] matrix);
     public static native long _nMakeFractalNoise(float baseFrequencyX, float baseFrequencyY, int numOctaves, float seed, int tileSizeX, int tileSizeY);
     public static native long _nMakeTurbulence(float baseFrequencyX, float baseFrequencyY, int numOctaves, float seed, int tileSizeX, int tileSizeY);
     public static native long _nMakeEmpty();

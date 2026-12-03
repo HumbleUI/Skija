@@ -15,12 +15,16 @@ static std::vector<SkColor4f> skColor4fVector(const jint* colors, jsize count) {
     return result;
 }
 
-static SkGradient skGradient(const SkColor4f* colors, const float* pos, size_t count, jint tileModeInt, jint flags, sk_sp<SkColorSpace> colorSpace = nullptr) {
+static SkGradient skGradient(const SkColor4f* colors, const float* pos, size_t count, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, sk_sp<SkColorSpace> colorSpace = nullptr) {
     SkGradient::Colors gradientColors(SkSpan<const SkColor4f>(colors, count),
                                       SkSpan<const float>(pos, pos ? count : 0),
                                       static_cast<SkTileMode>(tileModeInt),
                                       std::move(colorSpace));
-    return SkGradient(gradientColors, SkGradient::Interpolation::FromFlags(static_cast<uint32_t>(flags)));
+    SkGradient::Interpolation interpolation;
+    interpolation.fInPremul = premul ? SkGradient::Interpolation::InPremul::kYes : SkGradient::Interpolation::InPremul::kNo;
+    interpolation.fColorSpace = static_cast<SkGradient::Interpolation::ColorSpace>(colorSpaceInt);
+    interpolation.fHueMethod = static_cast<SkGradient::Interpolation::HueMethod>(hueMethodInt);
+    return SkGradient(gradientColors, interpolation);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_io_github_humbleui_skija_Shader__1nIsOpaque
@@ -66,14 +70,14 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeW
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeLinearGradient
-  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat x1, jfloat y1, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat x1, jfloat y1, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     SkPoint pts[2] {SkPoint::Make(x0, y0), SkPoint::Make(x1, y1)};
     jint* colors = env->GetIntArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray);
     std::vector<SkColor4f> colors4f = skColor4fVector(colors, count);
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::LinearGradient(pts, skGradient(colors4f.data(), pos, count, tileModeInt, flags), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::LinearGradient(pts, skGradient(colors4f.data(), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt), localMatrix.get()).release();
     env->ReleaseIntArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -81,14 +85,14 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeL
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeLinearGradientCS
-  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat x1, jfloat y1, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat x1, jfloat y1, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     SkPoint pts[2] {SkPoint::Make(x0, y0), SkPoint::Make(x1, y1)};
     float* colors = env->GetFloatArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray) / 4;
     sk_sp<SkColorSpace> colorSpace = sk_ref_sp<SkColorSpace>(reinterpret_cast<SkColorSpace*>(static_cast<uintptr_t>(colorSpacePtr)));
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::LinearGradient(pts, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, flags, colorSpace), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::LinearGradient(pts, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt, colorSpace), localMatrix.get()).release();
     env->ReleaseFloatArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -96,13 +100,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeL
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeRadialGradient
-  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat r, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat r, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     jint* colors = env->GetIntArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray);
     std::vector<SkColor4f> colors4f = skColor4fVector(colors, count);
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::RadialGradient(SkPoint::Make(x, y), r, skGradient(colors4f.data(), pos, count, tileModeInt, flags), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::RadialGradient(SkPoint::Make(x, y), r, skGradient(colors4f.data(), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt), localMatrix.get()).release();
     env->ReleaseIntArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -110,13 +114,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeR
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeRadialGradientCS
-  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat r, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat r, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     float* colors = env->GetFloatArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray) / 4;
     sk_sp<SkColorSpace> colorSpace = sk_ref_sp<SkColorSpace>(reinterpret_cast<SkColorSpace*>(static_cast<uintptr_t>(colorSpacePtr)));
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::RadialGradient(SkPoint::Make(x, y), r, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, flags, colorSpace), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::RadialGradient(SkPoint::Make(x, y), r, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt, colorSpace), localMatrix.get()).release();
     env->ReleaseFloatArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -124,13 +128,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeR
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeTwoPointConicalGradient
-  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat r0, jfloat x1, jfloat y1, jfloat r1, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat r0, jfloat x1, jfloat y1, jfloat r1, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     jint* colors = env->GetIntArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray);
     std::vector<SkColor4f> colors4f = skColor4fVector(colors, count);
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::TwoPointConicalGradient(SkPoint::Make(x0, y0), r0, SkPoint::Make(x1, y1), r1, skGradient(colors4f.data(), pos, count, tileModeInt, flags), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::TwoPointConicalGradient(SkPoint::Make(x0, y0), r0, SkPoint::Make(x1, y1), r1, skGradient(colors4f.data(), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt), localMatrix.get()).release();
     env->ReleaseIntArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -138,13 +142,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeT
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeTwoPointConicalGradientCS
-  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat r0, jfloat x1, jfloat y1, jfloat r1, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x0, jfloat y0, jfloat r0, jfloat x1, jfloat y1, jfloat r1, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     float* colors = env->GetFloatArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray) / 4;
     sk_sp<SkColorSpace> colorSpace = sk_ref_sp<SkColorSpace>(reinterpret_cast<SkColorSpace*>(static_cast<uintptr_t>(colorSpacePtr)));
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::TwoPointConicalGradient(SkPoint::Make(x0, y0), r0, SkPoint::Make(x1, y1), r1, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, flags, colorSpace), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::TwoPointConicalGradient(SkPoint::Make(x0, y0), r0, SkPoint::Make(x1, y1), r1, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt, colorSpace), localMatrix.get()).release();
     env->ReleaseFloatArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -152,13 +156,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeT
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeSweepGradient
-  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat start, jfloat end, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat start, jfloat end, jintArray colorsArray, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     jint* colors = env->GetIntArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray);
     std::vector<SkColor4f> colors4f = skColor4fVector(colors, count);
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::SweepGradient(SkPoint::Make(x, y), start, end, skGradient(colors4f.data(), pos, count, tileModeInt, flags), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::SweepGradient(SkPoint::Make(x, y), start, end, skGradient(colors4f.data(), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt), localMatrix.get()).release();
     env->ReleaseIntArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);
@@ -166,13 +170,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeS
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Shader__1nMakeSweepGradientCS
-  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat start, jfloat end, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jint flags, jfloatArray matrixArray) {
+  (JNIEnv* env, jclass jclass, jfloat x, jfloat y, jfloat start, jfloat end, jfloatArray colorsArray, jlong colorSpacePtr, jfloatArray posArray, jint tileModeInt, jboolean premul, jint colorSpaceInt, jint hueMethodInt, jfloatArray matrixArray) {
     float* colors = env->GetFloatArrayElements(colorsArray, nullptr);
     jsize count = env->GetArrayLength(colorsArray) / 4;
     sk_sp<SkColorSpace> colorSpace = sk_ref_sp<SkColorSpace>(reinterpret_cast<SkColorSpace*>(static_cast<uintptr_t>(colorSpacePtr)));
     float* pos = posArray == nullptr ? nullptr : env->GetFloatArrayElements(posArray, nullptr);
     std::unique_ptr<SkMatrix> localMatrix = skMatrix(env, matrixArray);
-    SkShader* ptr = SkShaders::SweepGradient(SkPoint::Make(x, y), start, end, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, flags, colorSpace), localMatrix.get()).release();
+    SkShader* ptr = SkShaders::SweepGradient(SkPoint::Make(x, y), start, end, skGradient(reinterpret_cast<SkColor4f*>(colors), pos, count, tileModeInt, premul, colorSpaceInt, hueMethodInt, colorSpace), localMatrix.get()).release();
     env->ReleaseFloatArrayElements(colorsArray, colors, 0);
     if (posArray != nullptr)
         env->ReleaseFloatArrayElements(posArray, pos, 0);

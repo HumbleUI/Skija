@@ -82,6 +82,7 @@ public class RunHandlerScene extends Scene {
                     builder.appendRun(inter9, "x positions " + Arrays.stream(run.getPositions()).map(Point::getX).map(Object::toString).collect(Collectors.joining(", ", "[", "]")), 0, yPos + lh * 5);
                     builder.appendRun(inter9, "y position " + run.getPositions()[0].getY(), 0, yPos + lh * 6);
                     builder.appendRun(inter9, "clusters " + Arrays.toString(run.getClusters()), 0, yPos + lh * 7);
+                    builder.appendRun(inter9, "script " + FourByteTag.toString(info.getScriptTag()) + ", language " + info.getLanguage(), 0, yPos + lh * 8);
 
                     try (var detailsBlob = builder.build(); ) {
                         // try to fit in

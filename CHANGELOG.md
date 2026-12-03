@@ -1,3 +1,27 @@
+# WIP
+
+Changed:
+
+- Skia version m143-da51f0d60e-6 -> m145-f2bc5d570a #130 via @vladimirsamsonov
+- [ BREAKING ] Paths with non-finite points (NaN, infinity) are now empty: no points or verbs, `isEmpty` is `true`, `getBounds` is empty. `isFinite` still returns `false`
+- [ BREAKING ] `ColorType` ordinals after `A16_UNORM` shifted by one to make room for `R16_UNORM`
+- [ BREAKING ] `GradientStyle.DEFAULT` now interpolates in unpremul space (`premul = false`), matching Skia's default. Visible only in gradients with transparent colors: e.g. red → transparent blue now passes through semi-transparent purple instead of semi-transparent red. Use `GradientStyle.DEFAULT.withPremul(true)` for the old look
+- [ BREAKING ] Removed `PathBuilder::setLastPt`, use `setLastPoint` (does nothing on an empty builder) or `moveTo`
+- Gradients ignore `positions` whose length doesn't match `colors` and space colors evenly
+
+Added:
+
+- `ColorType.R16_UNORM`
+- `GradientStyle::withColorSpace`, `withHueMethod`, `GradientColorSpace`, `GradientHueMethod` to interpolate gradients in OKLab, LCH, HSL etc
+- `Codec::readPixels(Bitmap, int, int, long maxDecodeMemory)` to limit memory spent decoding untrusted images
+- `FontCollection::defaultFallback(int, String[], FontStyle, String, FontArguments)` to pass font families as a fallback hint
+- `RunInfo::getScriptTag`, `RunInfo::getLanguage`
+- `PathBuilder::setLastPoint`
+
+Fixed:
+
+- `Shader::make*Gradient` with `Color4f[]` colors crashing when `positions` is `null`
+
 # 0.143.19 - Nov 30, 2026
 
 Added:

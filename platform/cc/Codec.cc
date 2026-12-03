@@ -45,12 +45,13 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Codec__1nGetEnc
 }
 
 extern "C" JNIEXPORT jint JNICALL Java_io_github_humbleui_skija_Codec__1nReadPixels
-  (JNIEnv* env, jclass jclass, jlong ptr, jlong bitmapPtr, jint frame, jint priorFrame) {
+  (JNIEnv* env, jclass jclass, jlong ptr, jlong bitmapPtr, jint frame, jint priorFrame, jlong maxDecodeMemory) {
     SkCodec* instance = reinterpret_cast<SkCodec*>(static_cast<uintptr_t>(ptr));
     SkBitmap* bitmap = reinterpret_cast<SkBitmap*>(static_cast<uintptr_t>(bitmapPtr));
     SkCodec::Options opts;
     opts.fFrameIndex = frame;
     opts.fPriorFrame = priorFrame;
+    opts.fMaxDecodeMemory = static_cast<size_t>(maxDecodeMemory);
     SkCodec::Result result = instance->getPixels(bitmap->info(), bitmap->getPixels(), bitmap->rowBytes(), &opts);
     return static_cast<jint>(result);
 }

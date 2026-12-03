@@ -309,10 +309,10 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_PathBuilder__1nS
     instance->setPoint(index, {x, y});
 }
 
-extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_PathBuilder__1nSetLastPt
+extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_PathBuilder__1nSetLastPoint
   (JNIEnv* env, jclass jclass, jlong ptr, jfloat x, jfloat y) {
     SkPathBuilder* instance = reinterpret_cast<SkPathBuilder*>(static_cast<uintptr_t>(ptr));
-    instance->setLastPt(x, y);
+    instance->setLastPoint({x, y});
 }
 
 extern "C" JNIEXPORT jint JNICALL Java_io_github_humbleui_skija_PathBuilder__1nCountPoints
