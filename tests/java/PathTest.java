@@ -31,6 +31,7 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "serialize");
         TestRunner.testMethod(this, "fillWithPaint");
         TestRunner.testMethod(this, "dashedFillPathBoundsTest");
+        TestRunner.testMethod(this, "largeConicStrokeBounds");
         TestRunner.testMethod(this, "iterClosedContour");
         TestRunner.testMethod(this, "iterAfterClose");
         TestRunner.testMethod(this, "iterLarge");
@@ -408,6 +409,17 @@ public class PathTest implements Executable {
                 assertEquals(expectedWidth, bounds.getWidth());
                 assertEquals(w, bounds.getHeight());
             }
+        }
+    }
+
+    public void largeConicStrokeBounds() {
+        // Since m156 SkStroke stops quad and conic recursion earlier. At large
+        // coordinates the outline differs from m145, where this bottom was 4141269.25f.
+        final float end = 2e7f;
+        try (Path src = new PathBuilder().moveTo(0, 0).conicTo(end / 2f, end / 2f, end, 0, 0.707f).build();
+             Paint paint = new Paint().setMode(PaintMode.STROKE).setStrokeWidth(1000f).setStrokeCap(PaintStrokeCap.BUTT);
+             Path fill = paint.getFillPath(src)) {
+            assertEquals(4142269.25f, fill.getBounds().getBottom());
         }
     }
 
