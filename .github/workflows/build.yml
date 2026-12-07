@@ -50,7 +50,7 @@ jobs:
   linux:
     strategy:
       matrix:
-        os: [ ubuntu-22.04, ubuntu-22.04-arm ]
+        os: [ ubuntu-24.04, ubuntu-24.04-arm ]
       fail-fast: false
     runs-on: ${{ matrix.os }}
     steps:
@@ -110,7 +110,7 @@ jobs:
           path: target/skija-windows-${{ env.os_arch }}-*
 
   android:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         target_machine: ["arm64", "x64"]
@@ -128,8 +128,8 @@ jobs:
           sudo mkdir -p /opt/android-sdk/cmdline-tools/latest
           sudo mv cmdline-tools/* /opt/android-sdk/cmdline-tools/latest/
           sudo chown -R $USER:$USER /opt/android-sdk
-          echo "y" | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.0" "ndk;25.1.8937393"
-      - run: python3 script/build.py --system android --arch ${{ matrix.target_machine }} --ndk /opt/android-sdk/ndk/25.1.8937393
+          echo "y" | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.0" "ndk;27.3.13750724"
+      - run: python3 script/build.py --system android --arch ${{ matrix.target_machine }} --ndk /opt/android-sdk/ndk/27.3.13750724
       - run: python3 script/package_platform.py --system android --arch ${{ matrix.target_machine }}
       - uses: actions/upload-artifact@v7
         with:
