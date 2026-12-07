@@ -71,7 +71,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_io_github_humbleui_skija_Region__1nSe
     jint* arr = env->GetIntArrayElements(coords, 0);
     for (int i = 0; i < len; i += 4)
         rects[i / 4] = {arr[i], arr[i+1], arr[i+2], arr[i+3]};
-    env->ReleaseIntArrayElements(coords, arr, 0);
+    env->ReleaseIntArrayElements(coords, arr, JNI_ABORT);
     return instance->setRects(rects.data(), len / 4);
 }
 

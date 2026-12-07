@@ -48,8 +48,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_TextBlob__1nMak
 
     SkTextBlob* instance = SkTextBlob::MakeFromPosTextH(glyphs, len * sizeof(jshort), SkSpan(xpos, len), ypos, *font, SkTextEncoding::kGlyphID).release();
 
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
-    env->ReleaseFloatArrayElements(xposArr, xpos, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
+    env->ReleaseFloatArrayElements(xposArr, xpos, JNI_ABORT);
 
     return reinterpret_cast<jlong>(instance);
 }
@@ -63,8 +63,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_TextBlob__1nMak
 
     SkTextBlob* instance = SkTextBlob::MakeFromPosText(glyphs, len * sizeof(jshort), SkSpan(reinterpret_cast<SkPoint*>(pos), len), *font, SkTextEncoding::kGlyphID).release();
 
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
-    env->ReleaseFloatArrayElements(posArr, pos, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
+    env->ReleaseFloatArrayElements(posArr, pos, JNI_ABORT);
 
     return reinterpret_cast<jlong>(instance);
 }
@@ -78,8 +78,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_TextBlob__1nMak
 
     SkTextBlob* instance = SkTextBlob::MakeFromRSXform(glyphs, len * sizeof(jshort), SkSpan(reinterpret_cast<SkRSXform*>(xform), len), *font, SkTextEncoding::kGlyphID).release();
 
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
-    env->ReleaseFloatArrayElements(xformArr, xform, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
+    env->ReleaseFloatArrayElements(xformArr, xform, JNI_ABORT);
 
     return reinterpret_cast<jlong>(instance);
 }

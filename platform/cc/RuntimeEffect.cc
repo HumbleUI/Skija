@@ -72,7 +72,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_RuntimeEffect__
         SkFlattenable* si = jlongToPtr<SkFlattenable*>(childrenPtrs[i]);
         children[i] = SkRuntimeEffect::ChildPtr(sk_ref_sp(si));
     }
-    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, 0);
+    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, JNI_ABORT);
 
     sk_sp<SkShader> shader = runtimeEffect->makeShader(sk_ref_sp<SkData>(uniform), children, localMatrix.get());
     return ptrToJlong(shader.release());
@@ -90,7 +90,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_RuntimeEffect__
         SkFlattenable* si = jlongToPtr<SkFlattenable*>(childrenPtrs[i]);
         children[i] = SkRuntimeEffect::ChildPtr(sk_ref_sp(si));
     }
-    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, 0);
+    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, JNI_ABORT);
 
     sk_sp<SkColorFilter> filter = runtimeEffect->makeColorFilter(sk_ref_sp<SkData>(uniform), children);
     return ptrToJlong(filter.release());
@@ -108,7 +108,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_RuntimeEffect__
         SkFlattenable* si = jlongToPtr<SkFlattenable*>(childrenPtrs[i]);
         children[i] = SkRuntimeEffect::ChildPtr(sk_ref_sp(si));
     }
-    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, 0);
+    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, JNI_ABORT);
 
     sk_sp<SkBlender> blender = runtimeEffect->makeBlender(sk_ref_sp<SkData>(uniform), children);
     return ptrToJlong(blender.release());
