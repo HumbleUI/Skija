@@ -28,7 +28,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Blender__1nMake
         SkFlattenable* si = jlongToPtr<SkFlattenable*>(childrenPtrs[i]);
         children[i] = SkRuntimeEffect::ChildPtr(sk_ref_sp(si));
     }
-    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, 0);
+    env->ReleaseLongArrayElements(childrenPtrsArr, childrenPtrs, JNI_ABORT);
     SkBlender* blender = new SkRuntimeBlender(sk_ref_sp<SkRuntimeEffect>(effect), sk_ref_sp<SkData>(uniform), children);
     return ptrToJlong(blender);
 }

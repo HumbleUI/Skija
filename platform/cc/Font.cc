@@ -222,7 +222,7 @@ extern "C" JNIEXPORT jshortArray JNICALL Java_io_github_humbleui_skija_Font__1nG
     std::vector<SkGlyphID> glyphs(count);
     jint* uni = env->GetIntArrayElements(uniArr, nullptr);
     instance->unicharsToGlyphs(SkSpan(reinterpret_cast<SkUnichar*>(uni), count), glyphs);
-    env->ReleaseIntArrayElements(uniArr, uni, 0);
+    env->ReleaseIntArrayElements(uniArr, uni, JNI_ABORT);
     return javaShortArray(env, glyphs);
 }
 
@@ -276,7 +276,7 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_io_github_humbleui_skija_Font__1nG
     std::vector<SkScalar> widths(count);
     jshort* glyphs = env->GetShortArrayElements(glyphsArr, nullptr);
     instance->getWidths(SkSpan(reinterpret_cast<SkGlyphID*>(glyphs), count), widths);
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
     return javaFloatArray(env, widths);
 }
 
@@ -288,7 +288,7 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_io_github_humbleui_skija_Font__1n
     std::vector<SkRect> bounds(count);
     jshort* glyphs = env->GetShortArrayElements(glyphsArr, nullptr);
     instance->getBounds(SkSpan(reinterpret_cast<SkGlyphID*>(glyphs), count), bounds, paint);
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
 
     jobjectArray res = env->NewObjectArray(count, types::Rect::cls, nullptr);
     for (int i = 0; i < count; ++i) {
@@ -307,7 +307,7 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_io_github_humbleui_skija_Font__1n
     std::vector<SkPoint> positions(count);
     jshort* glyphs = env->GetShortArrayElements(glyphsArr, nullptr);
     instance->getPos(SkSpan(reinterpret_cast<SkGlyphID*>(glyphs), count), positions, {dx, dy});
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
 
     return types::Point::fromSkPoints(env, positions);
 }
@@ -319,7 +319,7 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_io_github_humbleui_skija_Font__1nG
     std::vector<SkScalar> positions(count);
     jshort* glyphs = env->GetShortArrayElements(glyphsArr, nullptr);
     instance->getXPos(SkSpan(reinterpret_cast<SkGlyphID*>(glyphs), count), positions, dx);
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
     return javaFloatArray(env, positions);
 }
 
@@ -356,7 +356,7 @@ extern "C" JNIEXPORT jobjectArray JNICALL Java_io_github_humbleui_skija_Font__1n
         }
     }, &ctx);
 
-    env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+    env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
     return ctx.paths;
 }
 

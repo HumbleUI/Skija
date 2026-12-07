@@ -27,7 +27,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ColorFilter__1n
   (JNIEnv* env, jclass jclass, jfloatArray rowMajorArray) {
     jfloat* rowMajor = env->GetFloatArrayElements(rowMajorArray, 0);
     SkColorFilter* ptr = SkColorFilters::Matrix(rowMajor).release();
-    env->ReleaseFloatArrayElements(rowMajorArray, rowMajor, 0);
+    env->ReleaseFloatArrayElements(rowMajorArray, rowMajor, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr);
 }
 
@@ -35,7 +35,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ColorFilter__1n
   (JNIEnv* env, jclass jclass, jfloatArray rowMajorArray) {
     jfloat* rowMajor = env->GetFloatArrayElements(rowMajorArray, 0);
     SkColorFilter* ptr = SkColorFilters::HSLAMatrix(rowMajor).release();
-    env->ReleaseFloatArrayElements(rowMajorArray, rowMajor, 0);
+    env->ReleaseFloatArrayElements(rowMajorArray, rowMajor, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr);
 }
 
@@ -76,7 +76,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ColorFilter__1n
   (JNIEnv* env, jclass jclass, jbyteArray tableArray) {
     jbyte* table = env->GetByteArrayElements(tableArray, 0);
     sk_sp<SkColorFilter> ptr = SkColorFilters::Table(reinterpret_cast<uint8_t*>(table));
-    env->ReleaseByteArrayElements(tableArray, table, 0);
+    env->ReleaseByteArrayElements(tableArray, table, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr.release());
 }
 
@@ -89,10 +89,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ColorFilter__1n
 
     sk_sp<SkColorFilter> ptr = SkColorFilters::TableARGB(reinterpret_cast<uint8_t*>(a), reinterpret_cast<uint8_t*>(r), reinterpret_cast<uint8_t*>(g), reinterpret_cast<uint8_t*>(b));
     
-    if (arrayA) env->ReleaseByteArrayElements(arrayA, a, 0);
-    if (arrayR) env->ReleaseByteArrayElements(arrayR, r, 0);
-    if (arrayG) env->ReleaseByteArrayElements(arrayG, g, 0);
-    if (arrayB) env->ReleaseByteArrayElements(arrayB, b, 0);
+    if (arrayA) env->ReleaseByteArrayElements(arrayA, a, JNI_ABORT);
+    if (arrayR) env->ReleaseByteArrayElements(arrayR, r, JNI_ABORT);
+    if (arrayG) env->ReleaseByteArrayElements(arrayG, g, JNI_ABORT);
+    if (arrayB) env->ReleaseByteArrayElements(arrayB, b, JNI_ABORT);
     
     return reinterpret_cast<jlong>(ptr.release());
 }
