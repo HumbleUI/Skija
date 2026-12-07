@@ -20,6 +20,13 @@ public class AnimationBuilderTest implements Executable {
       + "   \"t\":{\"d\":{\"k\":[{\"s\":{\"s\":24,\"f\":\"Inter\",\"t\":\"AVAWAV\",\"j\":0,\"tr\":0,\"lh\":28.8,\"ls\":0,\"fc\":[0,0,0]},\"t\":0}]},"
       + "        \"p\":{},\"m\":{\"g\":1,\"a\":{\"a\":0,\"k\":[0,0]}},\"a\":[]}}]}";
 
+    // Same layer, but "aaa" in all caps, and "A" is a glyph composition
+    public static final String GLYPH_LOTTIE = TEXT_LOTTIE
+        .replace("\"t\":\"AVAWAV\"", "\"t\":\"aaa\",\"ca\":1")
+        .replace("\"fonts\"", "\"assets\":[{\"id\":\"A\",\"w\":50,\"h\":40,\"layers\":[{\"ty\":1,\"ip\":0,\"op\":30,\"ks\":{},\"sw\":50,\"sh\":40,\"sc\":\"#000000\"}]}],"
+                           + " \"chars\":[{\"ch\":\"A\",\"fFamily\":\"Inter\",\"style\":\"Regular\",\"w\":60,\"t\":1,\"data\":{\"refId\":\"A\",\"ip\":0,\"op\":30}}],"
+                           + " \"fonts\"");
+
     @Override
     public void execute() throws Exception {
         TestRunner.testMethod(this, "textShapingFactory");
@@ -33,9 +40,9 @@ public class AnimationBuilderTest implements Executable {
         {
             fontMgr.registerTypeface(inter, "Inter");
 
-            byte[] pixelsDefault   = render(fontMgr, null);
-            byte[] pixelsPrimitive = render(fontMgr, primitive);
-            byte[] pixelsHarfbuzz  = render(fontMgr, harfbuzz);
+            byte[] pixelsDefault   = render(TEXT_LOTTIE, fontMgr, null);
+            byte[] pixelsPrimitive = render(TEXT_LOTTIE, fontMgr, primitive);
+            byte[] pixelsHarfbuzz  = render(TEXT_LOTTIE, fontMgr, harfbuzz);
 
             assertEquals(true, countPixels(pixelsDefault) > 0);
             assertEquals(true, countPixels(pixelsPrimitive) > 0);
@@ -43,14 +50,35 @@ public class AnimationBuilderTest implements Executable {
             assertEquals(false, Arrays.equals(pixelsPrimitive, pixelsHarfbuzz));
             // Default is HarfBuzz
             assertEquals(true, Arrays.equals(pixelsDefault, pixelsHarfbuzz));
+
+            // Not set is HarfBuzz, too
+            try (var builder = new AnimationBuilder().setFontManager(fontMgr);
+                 var animation = builder.buildFromString(TEXT_LOTTIE);)
+            {
+                assertEquals(true, Arrays.equals(render(animation), pixelsHarfbuzz));
+            }
+
+            // Animation.makeFrom* have no font manager, text is only drawn if it has glyph compositions.
+            // Primitive shaper can't do all caps, HarfBuzz can
+            try (var animation = Animation.makeFromString(GLYPH_LOTTIE)) {
+                byte[] glyphsPrimitive = render(GLYPH_LOTTIE, null, primitive);
+                byte[] glyphsHarfbuzz  = render(GLYPH_LOTTIE, null, harfbuzz);
+                assertEquals(false, Arrays.equals(glyphsPrimitive, glyphsHarfbuzz));
+                assertEquals(true, Arrays.equals(render(animation), glyphsHarfbuzz));
+            }
         }
     }
 
-    public byte[] render(FontMgr fontMgr, ShaperFactory factory) {
+    public byte[] render(String lottie, FontMgr fontMgr, ShaperFactory factory) {
         try (var builder = new AnimationBuilder().setFontManager(fontMgr).setTextShapingFactory(factory);
-             var animation = builder.buildFromString(TEXT_LOTTIE);
-             var bitmap = new Bitmap();)
+             var animation = builder.buildFromString(lottie);)
         {
+            return render(animation);
+        }
+    }
+
+    public byte[] render(Animation animation) {
+        try (var bitmap = new Bitmap()) {
             bitmap.allocN32Pixels(100, 40);
             bitmap.erase(0);
             try (var canvas = new Canvas(bitmap)) {
