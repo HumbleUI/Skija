@@ -6,6 +6,7 @@
 #include "SkImageFilter.h"
 #include "SkMaskFilter.h"
 #include "SkPaint.h"
+#include "SkPathBuilder.h"
 #include "SkPathEffect.h"
 #include "SkPathUtils.h"
 #include "SkShader.h"
@@ -162,9 +163,9 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Paint__1nGetFil
   (JNIEnv* env, jclass jclass, jlong ptr, jlong srcPtr, jfloat resScale) {
     SkPaint* instance = reinterpret_cast<SkPaint*>(static_cast<uintptr_t>(ptr));
     SkPath* src = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(srcPtr));
-    SkPath* dst = new SkPath();
-    if (skpathutils::FillPathWithPaint(*src, *instance, dst, nullptr, resScale)) {
-      return reinterpret_cast<jlong>(dst);
+    SkPathBuilder dst;
+    if (skpathutils::FillPathWithPaint(*src, *instance, &dst, nullptr, SkMatrix::Scale(resScale, resScale))) {
+      return reinterpret_cast<jlong>(new SkPath(dst.detach()));
     } else {
       return 0;
     }
@@ -174,10 +175,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Paint__1nGetFil
   (JNIEnv* env, jclass jclass, jlong ptr, jlong srcPtr, jfloat left, jfloat top, jfloat right, jfloat bottom, jfloat resScale) {
     SkPaint* instance = reinterpret_cast<SkPaint*>(static_cast<uintptr_t>(ptr));
     SkPath* src = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(srcPtr));
-    SkPath* dst = new SkPath();
+    SkPathBuilder dst;
     SkRect cull {left, top, right, bottom};
-    if (skpathutils::FillPathWithPaint(*src, *instance, dst, &cull, resScale)) {
-      return reinterpret_cast<jlong>(dst);
+    if (skpathutils::FillPathWithPaint(*src, *instance, &dst, &cull, SkMatrix::Scale(resScale, resScale))) {
+      return reinterpret_cast<jlong>(new SkPath(dst.detach()));
     } else {
       return 0;
     }

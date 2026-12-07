@@ -7,7 +7,7 @@
 #include "SkBlendMode.h"
 #include "SkCodecAnimation.h"
 #include "shaper/interop.hh"
-#include "src/base/SkUTF.h"
+#include "src/core/SkUTF.h"
 #include "paragraph/interop.hh"
 
 namespace java {
