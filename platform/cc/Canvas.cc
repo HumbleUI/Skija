@@ -216,12 +216,12 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_Canvas__1nDrawVe
     canvas->drawVertices(vertices, static_cast<SkBlendMode>(blendMode), *paint);
     
     if (indexArr != nullptr)
-        env->ReleaseShortArrayElements(indexArr, indices, 0);
+        env->ReleaseShortArrayElements(indexArr, indices, JNI_ABORT);
     if (texCoords != nullptr)
-        env->ReleaseFloatArrayElements(texCoordsArr, texCoords, 0);
+        env->ReleaseFloatArrayElements(texCoordsArr, texCoords, JNI_ABORT);
     if (colors != nullptr)
-        env->ReleaseIntArrayElements(colorsArr, colors, 0);
-    env->ReleaseFloatArrayElements(positionsArr, positions, 0);
+        env->ReleaseIntArrayElements(colorsArr, colors, JNI_ABORT);
+    env->ReleaseFloatArrayElements(positionsArr, positions, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_Canvas__1nDrawPatch
@@ -235,9 +235,9 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_Canvas__1nDrawPa
     canvas->drawPatch(reinterpret_cast<SkPoint*>(cubics), reinterpret_cast<SkColor*>(colors), reinterpret_cast<SkPoint*>(texCoords), static_cast<SkBlendMode>(blendMode), *paint);
     
     if (texCoords != nullptr)
-        env->ReleaseFloatArrayElements(texCoordsArr, texCoords, 0);
-    env->ReleaseIntArrayElements(colorsArr, colors, 0);
-    env->ReleaseFloatArrayElements(cubicsArr, cubics, 0);
+        env->ReleaseFloatArrayElements(texCoordsArr, texCoords, JNI_ABORT);
+    env->ReleaseIntArrayElements(colorsArr, colors, JNI_ABORT);
+    env->ReleaseFloatArrayElements(cubicsArr, cubics, JNI_ABORT);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_Canvas__1nDrawDrawable

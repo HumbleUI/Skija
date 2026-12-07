@@ -80,7 +80,7 @@ extern "C" JNIEXPORT jshortArray JNICALL Java_io_github_humbleui_skija_Typeface_
     std::vector<SkGlyphID> glyphs(count);
     jint* uni = env->GetIntArrayElements(uniArr, nullptr);
     instance->unicharsToGlyphs(SkSpan(reinterpret_cast<SkUnichar*>(uni), count), glyphs);
-    env->ReleaseIntArrayElements(uniArr, uni, 0);
+    env->ReleaseIntArrayElements(uniArr, uni, JNI_ABORT);
     return javaShortArray(env, glyphs);
 }
 
@@ -138,7 +138,7 @@ extern "C" JNIEXPORT jintArray JNICALL Java_io_github_humbleui_skija_Typeface__1
         std::vector<int32_t> adjustments(count);
         jshort* glyphs = env->GetShortArrayElements(glyphsArr, nullptr);
         bool res = instance->getKerningPairAdjustments(SkSpan(reinterpret_cast<SkGlyphID*>(glyphs), count), adjustments);
-        env->ReleaseShortArrayElements(glyphsArr, glyphs, 0);
+        env->ReleaseShortArrayElements(glyphsArr, glyphs, JNI_ABORT);
         return res ? javaIntArray(env, adjustments) : nullptr;
     } else {
         bool res = instance->getKerningPairAdjustments({}, {});

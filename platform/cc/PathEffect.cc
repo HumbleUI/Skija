@@ -58,7 +58,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_PathEffect__1nM
     jsize len = env->GetArrayLength(intervalsArray);
     jfloat* intervals = env->GetFloatArrayElements(intervalsArray, 0);
     SkPathEffect* ptr = SkDashPathEffect::Make(SkSpan(intervals, len), phase).release();
-    env->ReleaseFloatArrayElements(intervalsArray, intervals, 0);
+    env->ReleaseFloatArrayElements(intervalsArray, intervals, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr);
 }
 

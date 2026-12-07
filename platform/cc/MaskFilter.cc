@@ -31,7 +31,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_MaskFilter__1nM
   (JNIEnv* env, jclass jclass, jbyteArray tableArray) {
     jbyte* table = env->GetByteArrayElements(tableArray, 0);
     SkMaskFilter* ptr = SkTableMaskFilter::Create(reinterpret_cast<uint8_t*>(table));
-    env->ReleaseByteArrayElements(tableArray, table, 0);
+    env->ReleaseByteArrayElements(tableArray, table, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr);
 }
 

@@ -114,7 +114,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Image__1nMakeDe
     jsize encodedLen = env->GetArrayLength(encodedArray);
     jbyte* encoded = env->GetByteArrayElements(encodedArray, 0);
     sk_sp<SkData> encodedData = SkData::MakeWithCopy(encoded, encodedLen);
-    env->ReleaseByteArrayElements(encodedArray, encoded, 0);
+    env->ReleaseByteArrayElements(encodedArray, encoded, JNI_ABORT);
 
     sk_sp<SkImage> image = SkImages::DeferredFromEncodedData(encodedData);
 

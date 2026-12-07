@@ -165,7 +165,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ImageFilter__1n
     SkImageFilter* input = reinterpret_cast<SkImageFilter*>(static_cast<uintptr_t>(inputPtr));
     SkImageFilters::CropRect crop = toCropRect(env, cropObj);
     SkImageFilter* ptr = SkImageFilters::MatrixConvolution(SkISize{kernelW, kernelH}, kernel, gain, bias, SkIPoint{offsetX, offsetY}, tileMode, convolveAlpha, sk_ref_sp(input), crop).release();
-    env->ReleaseFloatArrayElements(kernelArray, kernel, 0);
+    env->ReleaseFloatArrayElements(kernelArray, kernel, JNI_ABORT);
     return reinterpret_cast<jlong>(ptr);
 }
 
@@ -186,7 +186,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_ImageFilter__1n
         SkImageFilter* fi = reinterpret_cast<SkImageFilter*>(static_cast<uintptr_t>(f[i]));
         filters[i] = sk_ref_sp(fi);
     }
-    env->ReleaseLongArrayElements(filtersArray, f, 0);
+    env->ReleaseLongArrayElements(filtersArray, f, JNI_ABORT);
     SkImageFilters::CropRect crop = toCropRect(env, cropObj);
     SkImageFilter* ptr = SkImageFilters::Merge(filters.data(), len, crop).release();
     return reinterpret_cast<jlong>(ptr);
