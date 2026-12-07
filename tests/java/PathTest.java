@@ -25,6 +25,7 @@ public class PathTest implements Executable {
         TestRunner.testMethod(this, "setLastPoint");
         TestRunner.testMethod(this, "coords");
         TestRunner.testMethod(this, "swap");
+        TestRunner.testMethod(this, "bounds");
         TestRunner.testMethod(this, "contains");
         TestRunner.testMethod(this, "utils");
         TestRunner.testMethod(this, "serialize");
@@ -263,6 +264,13 @@ public class PathTest implements Executable {
         }
     }
 
+    public void bounds() {
+        try (Path p = new PathBuilder().moveTo(10, 20).lineTo(40, 60).build()) {
+            assertEquals(true, p == p.updateBoundsCache());
+            assertEquals(Rect.makeLTRB(10, 20, 40, 60), p.getBounds());
+        }
+    }
+
     public void contains() {
         try (Path p = new PathBuilder().addRRect(RRect.makeLTRB(10, 20, 54, 120, 10, 20)).build()) {
             assertEquals(true, p.conservativelyContainsRect(Rect.makeLTRB(10, 40, 54, 80)));
@@ -391,6 +399,11 @@ public class PathTest implements Executable {
                assertEquals(w, bounds.getHeight());
             }
             try (Path dst = paint.getFillPath(src)) {
+                Rect bounds = dst.getBounds();
+                assertEquals(expectedWidth, bounds.getWidth());
+                assertEquals(w, bounds.getHeight());
+            }
+            try (Path dst = paint.getFillPath(src, Rect.makeLTRB(-1e7f, -1e7f, 1e7f, 1e7f), 1f)) {
                 Rect bounds = dst.getBounds();
                 assertEquals(expectedWidth, bounds.getWidth());
                 assertEquals(w, bounds.getHeight());

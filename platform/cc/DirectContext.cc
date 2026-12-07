@@ -27,6 +27,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__
 
 #ifdef SK_DIRECT3D
 #include "include/gpu/ganesh/d3d/GrD3DBackendContext.h"
+#include "include/gpu/ganesh/d3d/GrD3DDirectContext.h"
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__1nMakeDirect3D
   (JNIEnv* env, jclass jclass, jlong adapterPtr, jlong devicePtr, jlong queuePtr) {
@@ -37,7 +38,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__
     backendContext.fAdapter.retain(adapter);
     backendContext.fDevice.retain(device);
     backendContext.fQueue.retain(queue);
-    sk_sp<GrDirectContext> instance = GrDirectContext::MakeDirect3D(backendContext);
+    sk_sp<GrDirectContext> instance = GrDirectContexts::MakeD3D(backendContext);
     return reinterpret_cast<jlong>(instance.release());
 }
 #endif //SK_DIRECT3D
@@ -47,6 +48,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__
 #include "include/gpu/ganesh/vk/GrVkTypes.h"
 #include "include/gpu/vk/VulkanBackendContext.h"
 #include "include/gpu/vk/VulkanExtensions.h"
+#include "src/gpu/GpuTypesPriv.h"
+#include "src/gpu/vk/vulkanmemoryallocator/VulkanMemoryAllocatorPriv.h"
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__1nMakeVulkan
   (JNIEnv* env, jclass jclass, jlong instancePtr, jlong physicalDevicePtr, jlong devicePtr, jlong queuePtr, jint graphicsQueueIndex, jlong instanceProcAddr, jlong getProcAddr, jint apiVersion) {
@@ -67,6 +70,11 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_DirectContext__
     extensions->init(backendContext.fGetProc, backendContext.fInstance, backendContext.fPhysicalDevice, 0, nullptr, 0, nullptr);
     backendContext.fVkExtensions = extensions;
     backendContext.fMaxAPIVersion = (uint32_t) apiVersion;
+    // Since m152 Skia does not create the allocator itself. Null handles are rejected
+    // by GrVkGpu::Make below, but VulkanMemoryAllocators::Make would call fGetProc first
+    if (instancePtr != 0 && physicalDevicePtr != 0 && devicePtr != 0 && queuePtr != 0) {
+        backendContext.fMemoryAllocator = skgpu::VulkanMemoryAllocators::Make(backendContext, skgpu::ThreadSafe::kNo);
+    }
 
     sk_sp<GrDirectContext> instance = GrDirectContexts::MakeVulkan(backendContext);
     return reinterpret_cast<jlong>(instance.release());
