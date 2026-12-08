@@ -30,6 +30,7 @@ public class TestSuite {
         TestRunner.testClass(PaintTest.class);
         TestRunner.testClass(PathMeasureTest.class);
         TestRunner.testClass(PathTest.class);
+        TestRunner.testClass(PictureTest.class);
         TestRunner.testClass(PixmapTest.class);
         TestRunner.testClass(RuntimeEffectBuilderTest.class);
         TestRunner.testClass(ShaperTest.class);
