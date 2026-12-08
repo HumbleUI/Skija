@@ -2,13 +2,30 @@
 #include <jni.h>
 #include "interop.hh"
 #include "SkData.h"
+#include "SkImage.h"
 #include "SkPicture.h"
+#include "SkPngEncoder.h"
+#include "SkSerialProcs.h"
 #include "SkShader.h"
+
+// Skia no longer stores image pixels in a serialized picture, nor decodes them when reading one, unless the
+// caller provides these procs. They keep the behaviour Skija had: encoded images as they are, others as PNG.
+static sk_sp<const SkData> serializeImage(SkImage* image, void*) {
+    if (sk_sp<const SkData> encoded = image->refEncodedData())
+        return encoded;
+    return SkPngEncoder::Encode(nullptr, image, {});
+}
+
+static sk_sp<SkImage> deserializeImage(sk_sp<SkData> data, std::optional<SkAlphaType> alphaType, void*) {
+    return SkImages::DeferredFromEncodedData(std::move(data), alphaType);
+}
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Picture__1nMakeFromData
   (JNIEnv* env, jclass jclass, jlong dataPtr) {
     SkData* data = reinterpret_cast<SkData*>(static_cast<uintptr_t>(dataPtr));
-    SkPicture* instance = SkPicture::MakeFromData(data).release();
+    SkDeserialProcs procs;
+    procs.fImageDataProc = deserializeImage;
+    SkPicture* instance = SkPicture::MakeFromData(data, &procs).release();
     return reinterpret_cast<jlong>(instance);
 }
 
@@ -56,7 +73,9 @@ extern "C" JNIEXPORT jint JNICALL Java_io_github_humbleui_skija_Picture__1nGetUn
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Picture__1nSerializeToData
   (JNIEnv* env, jclass jclass, jlong ptr) {
     SkPicture* instance = reinterpret_cast<SkPicture*>(static_cast<uintptr_t>(ptr));
-    SkData* data = instance->serialize().release();
+    SkSerialProcs procs;
+    procs.fImageProc = serializeImage;
+    SkData* data = instance->serialize(&procs).release();
     return reinterpret_cast<jlong>(data);
 }
 

@@ -2,6 +2,7 @@
 
 Fixed:
 
+- `Picture::serializeToData` and `Picture::makeFromData` lost images since m145: images are written in their encoded form or as PNG and decoded again when read
 - `Shader::make*Gradient` with `positions` shorter than `colors` read past the end of the array, and longer `positions` were truncated instead of ignored (both only with assertions disabled)
 
 # 0.145.0 - Dec 3, 2026
