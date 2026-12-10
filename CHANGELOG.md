@@ -1,5 +1,9 @@
 # WIP
 
+Added:
+
+- `FontMgr::legacyMakeTypeface` returns the font manager's default typeface when the family is null or not found, as `SkFontMgr::legacyMakeTypeface` does
+
 Fixed:
 
 - `Shader::make*Gradient` with `positions` shorter than `colors` read past the end of the array, and longer `positions` were truncated instead of ignored (both only with assertions disabled)
