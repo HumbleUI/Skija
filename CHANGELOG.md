@@ -1,5 +1,9 @@
 # WIP
 
+Added:
+
+- `FontMgr::legacyMakeTypeface` returns the font manager's default typeface when the family is null or not found, as `SkFontMgr::legacyMakeTypeface` does
+
 Fixed:
 
 - `Picture::serializeToData` and `Picture::makeFromData` lost images since m145: images are written in their encoded form or as PNG and decoded again when read

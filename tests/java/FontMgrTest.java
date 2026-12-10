@@ -22,7 +22,40 @@ public class FontMgrTest implements Executable {
     @Override
     public void execute() throws Exception {
          TestRunner.testMethod(this, "base");
+         TestRunner.testMethod(this, "legacyMakeTypeface");
          TestRunner.testMethod(this, "dWriteUseSystemRenderingParams");
+    }
+
+    public void legacyMakeTypeface() {
+        try (TypefaceFontProvider empty = new TypefaceFontProvider()) {
+            assertEquals(null, empty.legacyMakeTypeface(null, FontStyle.NORMAL));
+            assertEquals(null, empty.legacyMakeTypeface("JetBrains Mono", FontStyle.NORMAL));
+        }
+
+        try (TypefaceFontProvider fm = new TypefaceFontProvider();
+             Typeface jbMono = FontMgr.getDefault().makeFromFile("fonts/JetBrainsMono-Regular.ttf", 0);
+             Typeface jbMonoBold = FontMgr.getDefault().makeFromFile("fonts/JetBrainsMono-Bold.ttf", 0);
+             Typeface inter = FontMgr.getDefault().makeFromFile("fonts/InterHinted-Regular.ttf", 0))
+        {
+            fm.registerTypeface(jbMono);
+            fm.registerTypeface(jbMonoBold);
+            fm.registerTypeface(inter, "Interface");
+
+            try (Typeface face = fm.legacyMakeTypeface("Interface", FontStyle.NORMAL)) {
+                assertEquals(inter, face);
+            }
+            try (Typeface face = fm.legacyMakeTypeface("JetBrains Mono", FontStyle.BOLD)) {
+                assertEquals(jbMonoBold, face);
+            }
+
+            assertEquals(null, fm.matchFamilyStyle("No Such Family", FontStyle.NORMAL));
+            try (Typeface face = fm.legacyMakeTypeface("No Such Family", FontStyle.NORMAL)) {
+                assertEquals(jbMono, face);
+            }
+            try (Typeface face = fm.legacyMakeTypeface(null, FontStyle.NORMAL)) {
+                assertEquals(jbMono, face);
+            }
+        }
     }
 
     public void base() {
