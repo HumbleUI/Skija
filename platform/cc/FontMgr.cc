@@ -58,6 +58,14 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_FontMgr__1nMatc
     return reinterpret_cast<jlong>(typeface.release());
 }
 
+extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_FontMgr__1nLegacyMakeTypeface
+  (JNIEnv* env, jclass jclass, jlong ptr, jstring familyNameStr, jint fontStyle) {
+    SkFontMgr* instance = reinterpret_cast<SkFontMgr*>(static_cast<uintptr_t>(ptr));
+    std::optional<SkString> familyName = skString(env, familyNameStr);
+    sk_sp<SkTypeface> typeface = instance->legacyMakeTypeface(familyName ? familyName->c_str() : nullptr, skija::FontStyle::fromJava(fontStyle));
+    return reinterpret_cast<jlong>(typeface.release());
+}
+
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_FontMgr__1nMakeFromFile
   (JNIEnv* env, jclass jclass, jlong ptr, jstring pathStr, jint index) {
     SkFontMgr* instance = reinterpret_cast<SkFontMgr*>(static_cast<uintptr_t>(ptr));

@@ -115,6 +115,23 @@ public class FontMgr extends RefCnt {
         }
     }
 
+    /**
+     * Find a typeface for the specified familyName and style like {@link #matchFamilyStyle(String, FontStyle)},
+     * but fall back to the font manager's default typeface instead of returning null when
+     * familyName is null or not found. Returns null only if the font manager has no usable typeface.
+     * The caller must call {@link #close()} on the returned object if it is not null.
+     */
+    @Nullable
+    public Typeface legacyMakeTypeface(@Nullable String familyName, @NotNull FontStyle style) {
+        try {
+            Stats.onNativeCall();
+            long ptr = _nLegacyMakeTypeface(_ptr, familyName, style._value);
+            return ptr == 0 ? null : new Typeface(ptr);
+        } finally {
+            ReferenceUtil.reachabilityFence(this);
+        }
+    }
+
     @Nullable
     public Typeface matchFamiliesStyleCharacter(@NotNull String[] families, @NotNull FontStyle style, @Nullable String[] bcp47, int character) {
         assert Arrays.stream(bcp47).allMatch(Objects::nonNull) : "Can't matchFamiliesStyleCharacter with null bcp47 elements";
@@ -221,6 +238,7 @@ public class FontMgr extends RefCnt {
     public static native long _nMatchFamily(long ptr, String familyName);
     public static native long _nMatchFamilyStyle(long ptr, String familyName, int fontStyle);
     public static native long _nMatchFamilyStyleCharacter(long ptr, String familyName, int fontStyle, String[] bcp47, int character);
+    public static native long _nLegacyMakeTypeface(long ptr, String familyName, int fontStyle);
     public static native long _nMakeFromFile(long ptr, String path, int ttcIndex);
     public static native long _nMakeFromData(long ptr, long dataPtr, int ttcIndex);
     public static native void _nUseSystemRenderingParams(int value);
