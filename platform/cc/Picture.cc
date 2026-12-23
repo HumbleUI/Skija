@@ -7,13 +7,15 @@
 #include "SkPngEncoder.h"
 #include "SkSerialProcs.h"
 #include "SkShader.h"
+#include "src/image/SkImage_Base.h"
 
 // Skia no longer stores image pixels in a serialized picture, nor decodes them when reading one, unless the
 // caller provides these procs. They keep the behaviour Skija had: encoded images as they are, others as PNG.
 static sk_sp<const SkData> serializeImage(SkImage* image, void*) {
     if (sk_sp<const SkData> encoded = image->refEncodedData())
         return encoded;
-    return SkPngEncoder::Encode(nullptr, image, {});
+    // GPU images can only be read back through the context they belong to; it is null for the others.
+    return SkPngEncoder::Encode(as_IB(image)->directContext(), image, {});
 }
 
 static sk_sp<SkImage> deserializeImage(sk_sp<SkData> data, std::optional<SkAlphaType> alphaType, void*) {
