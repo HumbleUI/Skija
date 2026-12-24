@@ -2,7 +2,7 @@
 
 Added:
 
-- `FontMgr::legacyMakeTypeface` returns the font manager's default typeface when the family is null or not found, as `SkFontMgr::legacyMakeTypeface` does
+- `FontMgr::legacyMakeTypeface` returns the font manager's default typeface when the family is null or not found (on Android, only when it is null). Replaces `Typeface::makeDefault` and `Typeface::makeFromName` removed in 0.123.0 #136 via @vladimirsamsonov
 
 Fixed:
 
