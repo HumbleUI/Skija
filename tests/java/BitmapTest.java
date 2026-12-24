@@ -40,6 +40,11 @@ public class BitmapTest implements Executable {
             assertEquals(4, bitmap.getBytesPerPixel());
             assertEquals(8, bitmap.getRowBytesAsPixels());
 
+            bitmap.allocPixels(new ImageInfo(7, 3, ColorType.R16_FLOAT, ColorAlphaType.OPAQUE));
+            assertEquals(7L * 2, bitmap.getRowBytes());
+            assertEquals(2, bitmap.getBytesPerPixel());
+            assertEquals(7, bitmap.getRowBytesAsPixels());
+
             bitmap.setImageInfo(ImageInfo.makeS32(7, 3, ColorAlphaType.OPAQUE));
             assertEquals(true, bitmap.isNull());
             assertEquals(false, bitmap.isEmpty());

@@ -39,6 +39,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_BackendRenderTa
 #endif //SK_METAL
 
 #ifdef SK_DIRECT3D
+#include "include/gpu/ganesh/d3d/GrD3DBackendSurface.h"
 #include "include/gpu/ganesh/d3d/GrD3DTypes.h"
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_BackendRenderTarget__1nMakeDirect3D
@@ -50,7 +51,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_BackendRenderTa
     texResInfo.fFormat = static_cast<DXGI_FORMAT>(format);
     texResInfo.fSampleCount = static_cast<uint32_t>(sampleCnt);
     texResInfo.fLevelCount = static_cast<uint32_t>(levelCnt);
-    GrBackendRenderTarget* instance = new GrBackendRenderTarget(width, height, texResInfo);
+    GrBackendRenderTarget target = GrBackendRenderTargets::MakeD3D(width, height, texResInfo);
+    GrBackendRenderTarget* instance = new GrBackendRenderTarget(target);
     return reinterpret_cast<jlong>(instance);
 }
 #endif //SK_DIRECT3D

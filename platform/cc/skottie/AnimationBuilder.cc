@@ -5,6 +5,7 @@
 #include "SkFontMgr.h"
 #include "SkResources.h"
 #include "modules/skshaper/include/SkShaper_factory.h"
+#include "modules/skshaper/utils/FactoryHelpers.h"
 #include "src/utils/SkOSPath.h"
 
 using namespace skottie;
@@ -20,7 +21,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animati
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_AnimationBuilder__1nMake
   (JNIEnv* env, jclass jclass, jint flags) {
-    return reinterpret_cast<jlong>(new Animation::Builder(flags));
+    Animation::Builder* instance = new Animation::Builder(flags);
+    // Since m147 Skottie falls back to the primitive shaper
+    instance->setTextShapingFactory(SkShapers::BestAvailable());
+    return reinterpret_cast<jlong>(instance);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_AnimationBuilder__1nSetFontManager
@@ -41,7 +45,7 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_Animatio
   (JNIEnv* env, jclass jclass, jlong ptr, jlong textShapingFactoryPtr) {
     Animation::Builder* instance = reinterpret_cast<Animation::Builder*>(static_cast<uintptr_t>(ptr));
     sk_sp<SkShapers::Factory> factory = sk_ref_sp(reinterpret_cast<SkShapers::Factory*>(static_cast<uintptr_t>(textShapingFactoryPtr)));
-    instance->setTextShapingFactory(factory);
+    instance->setTextShapingFactory(factory ? factory : SkShapers::BestAvailable());
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_skottie_AnimationBuilder__1nSetResourceProvider

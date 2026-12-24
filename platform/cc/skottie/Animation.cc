@@ -3,11 +3,17 @@
 #include "SkStream.h"
 #include "SkSGInvalidationController.h"
 #include "Skottie.h"
+#include "modules/skshaper/utils/FactoryHelpers.h"
 
 using namespace skottie;
 
 static void deleteAnimation(Animation* animation) {
     delete animation;
+}
+
+// Since m147 Skottie falls back to the primitive shaper
+static Animation::Builder makeBuilder() {
+    return Animation::Builder().setTextShapingFactory(SkShapers::BestAvailable());
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animation__1nGetFinalizer
@@ -18,14 +24,14 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animati
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animation__1nMakeFromString
   (JNIEnv* env, jclass jclass, jstring dataStr) {
     SkString data = *skString(env, dataStr);
-    sk_sp<Animation> instance = Animation::Make(data.c_str(), data.size());
+    sk_sp<Animation> instance = makeBuilder().make(data.c_str(), data.size());
     return reinterpret_cast<jlong>(instance.release());
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animation__1nMakeFromFile
   (JNIEnv* env, jclass jclass, jstring pathStr) {
     SkString path = *skString(env, pathStr);
-    sk_sp<Animation> instance = Animation::MakeFromFile(path.c_str());
+    sk_sp<Animation> instance = makeBuilder().makeFromFile(path.c_str());
     return reinterpret_cast<jlong>(instance.release());
 }
 
@@ -33,7 +39,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_skottie_Animati
   (JNIEnv* env, jclass jclass, jlong dataPtr) {
     SkData* data = reinterpret_cast<SkData*>(static_cast<uintptr_t>(dataPtr));
     SkMemoryStream stream(sk_ref_sp(data));
-    sk_sp<Animation> instance = Animation::Make(&stream);
+    sk_sp<Animation> instance = makeBuilder().make(&stream);
     return reinterpret_cast<jlong>(instance.release());
 }
 

@@ -318,7 +318,7 @@ extern "C" JNIEXPORT jobject JNICALL Java_io_github_humbleui_skija_Path__1nGetBo
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_humbleui_skija_Path__1nUpdateBoundsCache(JNIEnv* env, jclass jclass, jlong ptr) {
     SkPath* instance = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(ptr));
-    instance->updateBoundsCache();
+    instance->getBounds();
 }
 
 extern "C" JNIEXPORT jobject JNICALL Java_io_github_humbleui_skija_Path__1nComputeTightBounds(JNIEnv* env, jclass jclass, jlong ptr) {
@@ -451,7 +451,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_io_github_humbleui_skija_Path__1nMakeFro
 extern "C" JNIEXPORT jint JNICALL Java_io_github_humbleui_skija_Path__1nGetGenerationId
   (JNIEnv* env, jclass jclass, jlong ptr) {
     SkPath* instance = reinterpret_cast<SkPath*>(static_cast<uintptr_t>(ptr));
-    return instance->getGenerationID();
+    return static_cast<jint>(instance->getGenerationID());
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_io_github_humbleui_skija_Path__1nIsValid

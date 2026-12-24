@@ -6,7 +6,7 @@
 #include "FontRunIterator.hh"
 #include "TextLineRunHandler.hh"
 #include "RunIterators.hh"
-#include "src/base/SkUTF.h"
+#include "src/core/SkUTF.h"
 #include "unicode/ubidi.h"
 #include "modules/skshaper/include/SkShaper.h"
 #include "modules/skshaper/include/SkShaper_harfbuzz.h"
