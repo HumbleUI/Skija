@@ -62,7 +62,8 @@ public class FontMgr extends RefCnt {
      * object. Will return null if no 'good' match is found.
      *
      * Passing null as the parameter for `familyName` will return the
-     * default system font.
+     * default system font on macOS and Linux, but null on Windows and Android.
+     * Use {@link #legacyMakeTypeface(String, FontStyle)} to get the default font everywhere.
      *
      * It is possible that this will return a style set not accessible from
      * {@link #makeStyleSet(int)} or {@link #matchFamily(String)} due to hidden or
@@ -116,10 +117,13 @@ public class FontMgr extends RefCnt {
     }
 
     /**
-     * Find a typeface for the specified familyName and style like {@link #matchFamilyStyle(String, FontStyle)},
-     * but fall back to the font manager's default typeface instead of returning null when
-     * familyName is null or not found. Returns null only if the font manager has no usable typeface.
-     * The caller must call {@link #close()} on the returned object if it is not null.
+     * Find a typeface for the specified familyName and style, or the default typeface
+     * if familyName is null or not found. The caller must call {@link #close()} on the
+     * returned object if it is not null.
+     *
+     * Android: returns null if familyName is not found.
+     *
+     * macOS: also accepts `sans-serif`, `serif` and `monospace` as familyName.
      */
     @Nullable
     public Typeface legacyMakeTypeface(@Nullable String familyName, @NotNull FontStyle style) {

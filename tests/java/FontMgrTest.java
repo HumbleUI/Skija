@@ -3,6 +3,7 @@ package io.github.humbleui.skija.test;
 import static io.github.humbleui.skija.test.runner.TestRunner.assertArrayEquals;
 import static io.github.humbleui.skija.test.runner.TestRunner.assertDoesNotThrow;
 import static io.github.humbleui.skija.test.runner.TestRunner.assertEquals;
+import static io.github.humbleui.skija.test.runner.TestRunner.assertNotEquals;
 import static io.github.humbleui.skija.test.runner.TestRunner.assertNotNull;
 
 import io.github.humbleui.skija.Bitmap;
@@ -54,6 +55,14 @@ public class FontMgrTest implements Executable {
             }
             try (Typeface face = fm.legacyMakeTypeface(null, FontStyle.NORMAL)) {
                 assertEquals(jbMono, face);
+            }
+        }
+
+        // Only null family: Android returns null for families it can't find
+        for (FontStyle style: new FontStyle[] { FontStyle.NORMAL, FontStyle.BOLD }) {
+            try (Typeface face = FontMgr.getDefault().legacyMakeTypeface(null, style)) {
+                assertNotNull(face);
+                assertNotEquals((short) 0, face.getUTF32Glyph('A'));
             }
         }
     }

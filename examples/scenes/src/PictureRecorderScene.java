@@ -17,7 +17,8 @@ public class PictureRecorderScene extends Scene {
              Paint paint3 = new Paint().setColor(0xFFe9c46a); 
              Paint paint4 = new Paint().setColor(0xFFf4a261);
              Paint paint5 = new Paint().setColor(0xFFe76f51);
-             Font font = new Font() )
+             Typeface typeface = FontMgr.getDefault().legacyMakeTypeface(null, FontStyle.NORMAL);
+             Font font = new Font(typeface) )
         {
             for (Rect bounds: new Rect[] { Rect.makeXYWH(0, 0, 40, 40),
                                            Rect.makeXYWH(0, 0, 20, 20) })
